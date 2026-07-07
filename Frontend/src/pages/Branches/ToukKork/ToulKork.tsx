@@ -18,78 +18,65 @@ import {
   CalendarDays
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import {
+  Breadcrumb,
+  BreadcrumbList,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb';
 import SectionHeader from '@/components/SectionHeader';
 import TestimonialSection from '@/components/TestimonialSection';
 import DishCard from '@/components/ui/dish-card';
 import SharpImageCard from '@/components/SharpImageCard';
 import { useTranslation } from '@/hooks/useTranslation';
+import { getTestimonialsData } from '@/lib/api';
+import { imageMap } from '@/pages/Home/homeAssets';
 import './ToulKork.css';
 
 // Asset imports matching homeAssets
-import imgBranchToulKork from '@/assets/home-v2/3ec2cb399ae1a979be0576b7024f314c93994687.png'; // Toul Kork Building
-import imgHeritageMain from '@/assets/home-v2/43310dd2158ca5c7f7d098abf280dc14124d42de.png'; // Curved wood interior (main left)
-import imgHeritageTopLeft from '@/assets/home-v2/480cb1d76af2706b9692b726ad26ec2bf396f8c8.png'; // Dark wood table with garden window (top-left)
-import imgHeritageTopRight from '@/assets/home-v2/31b0910d38c033be0ce5292cf4a1d68688308c6b.png'; // Blue bow-tie event hall (top-right)
-import imgHeritageBottom from '@/assets/home-v2/e900cacb721f9c81cd07b8415a03f20f42a39856.png'; // Long table with waitress and pink flowers (bottom)
-import imgSpace2 from '@/assets/home-v2/31b0910d38c033be0ce5292cf4a1d68688308c6b.png'; // Event hall (used in private rooms)
-import imgGallery1 from '@/assets/home-v2/480cb1d76af2706b9692b726ad26ec2bf396f8c8.png'; // Dark wood table (used in private rooms)
-import imgGallery2 from '@/assets/home-v2/07e47044152ad38cdbb1bda5ae392fb848e3a37a.png'; // Round tables private dining
-import imgGallery3 from '@/assets/home-v2/13a7aa4dee36d6ba805abc6f982eb04ec7df4c4c.png'; // Event hall with balloons
-import imgGallery4 from '@/assets/home-v2/80bc2f874a3b8b65fc3bd247f23046db8632d909.png'; // People dining
-import imgGallery6 from '@/assets/home-v2/9826b8c118c911c852174f3c0d0204245fd0da48.png'; // Corporate meeting
+import imgBranchToulKork from '@/assets/home-v2/3ec2cb399ae1a979be0576b7024f314c93994687.webp'; // Toul Kork Building
+import imgHeritageMain from '@/assets/home-v2/43310dd2158ca5c7f7d098abf280dc14124d42de.webp'; // Curved wood interior (main left)
+import imgHeritageTopLeft from '@/assets/home-v2/480cb1d76af2706b9692b726ad26ec2bf396f8c8.webp'; // Dark wood table with garden window (top-left)
+import imgHeritageTopRight from '@/assets/home-v2/31b0910d38c033be0ce5292cf4a1d68688308c6b.webp'; // Blue bow-tie event hall (top-right)
+import imgHeritageBottom from '@/assets/home-v2/e900cacb721f9c81cd07b8415a03f20f42a39856.webp'; // Long table with waitress and pink flowers (bottom)
+import imgSpace2 from '@/assets/home-v2/31b0910d38c033be0ce5292cf4a1d68688308c6b.webp'; // Event hall (used in private rooms)
+import imgGallery1 from '@/assets/home-v2/480cb1d76af2706b9692b726ad26ec2bf396f8c8.webp'; // Dark wood table (used in private rooms)
+import imgGallery2 from '@/assets/home-v2/07e47044152ad38cdbb1bda5ae392fb848e3a37a.webp'; // Round tables private dining
+import imgGallery3 from '@/assets/home-v2/13a7aa4dee36d6ba805abc6f982eb04ec7df4c4c.webp'; // Event hall with balloons
+import imgGallery4 from '@/assets/home-v2/80bc2f874a3b8b65fc3bd247f23046db8632d909.webp'; // People dining
+import imgGallery6 from '@/assets/home-v2/9826b8c118c911c852174f3c0d0204245fd0da48.webp'; // Corporate meeting
 
 // Dish assets
-import imgDish1 from '@/assets/home-v2/36191a3943135f3542a0fe8b80adee304f122115.png';
-import imgDish2 from '@/assets/home-v2/35b5b5843bc3a879390cc05c8e6b33eae70c2a8a.png';
-import imgDish3 from '@/assets/home-v2/7ce88d9bf1af040daf36af037fc63627a61522c9.png';
-
-// Testimonial Avatars
-import imgAvatar1 from '@/assets/home-v2/fe0520650c912ce97eb0e3d39282dfb2ecb8c889.png';
-import imgAvatar2 from '@/assets/home-v2/0f84921deb64774c6b9d8e0f6b9cd098e318d66b.png';
-import imgAvatar3 from '@/assets/home-v2/ea74517d10d49de5ec0cc6665fb3c27a5e86b047.png';
+import imgDish1 from '@/assets/home-v2/36191a3943135f3542a0fe8b80adee304f122115.webp';
+import imgDish2 from '@/assets/home-v2/35b5b5843bc3a879390cc05c8e6b33eae70c2a8a.webp';
+import imgDish3 from '@/assets/home-v2/7ce88d9bf1af040daf36af037fc63627a61522c9.webp';
 
 // Map asset
-import locationImg from '@/assets/Location Tk.png';
+import locationImg from '@/assets/Location Tk.webp';
 
 export default function ToulKork() {
   const navigate = useNavigate();
   const { t, isKhmer } = useTranslation();
   
   // Testimonial state
-  const testimonials = [
-    {
-      id: 1,
-      name: t('branchDetails.testimonials.items.toulKork.0.name', undefined, "Sovan Dara"),
-      date: t('branchDetails.testimonials.items.toulKork.0.date', undefined, "2 weeks ago"),
-      text: t('branchDetails.testimonials.items.toulKork.0.text', undefined, "An absolute gem in Toul Kork. The traditional architecture is stunning, and the private rooms are perfect for business dinners. The service is top-notch."),
-      avatar: imgAvatar1
-    },
-    {
-      id: 2,
-      name: t('branchDetails.testimonials.items.toulKork.1.name', undefined, "Vichea Pok"),
-      date: t('branchDetails.testimonials.items.toulKork.1.date', undefined, "1 month ago"),
-      text: t('branchDetails.testimonials.items.toulKork.1.text', undefined, "The best place to experience authentic Khmer fine dining. Beautiful garden setting and the Amok Trey is outstanding. Highly recommended!"),
-      avatar: imgAvatar2
-    },
-    {
-      id: 3,
-      name: t('branchDetails.testimonials.items.toulKork.2.name', undefined, "Chanthy Chea"),
-      date: t('branchDetails.testimonials.items.toulKork.2.date', undefined, "1 month ago"),
-      text: t('branchDetails.testimonials.items.toulKork.2.text', undefined, "Excellent venue for corporate events. We hosted a seminar in their VIP room, and the AV setup and catering exceeded our expectations."),
-      avatar: imgAvatar3
-    }
-  ];
+  const [testimonials, setTestimonials] = useState<any[]>([]);
 
-  // Set document title & SEO meta
   useEffect(() => {
-    document.title = isKhmer ? "ភោជនីយដ្ឋាន វ័នម័រ - សាខាទួលគោក" : "One More Restaurant - Toul Kork Branch";
-    const metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc) {
-      metaDesc.setAttribute('content', isKhmer 
-        ? "ទទួលបទពិសោធន៍ទទួលទានអាហារខ្មែរពិតប្រាកដនៅភោជនីយដ្ឋាន វ័នម័រ ទួលគោក។ ស័ក្តិសមសម្រាប់ការជួបជុំគ្រួសារ ការប្រជុំអាជីវកម្ម និងព្រឹត្តិការណ៍ផ្សេងៗ។" 
-        : "Experience authentic Cambodian dining at One More Restaurant Toul Kork. Ideal for family gatherings, business meetings, and elegant events in Phnom Penh.");
-    }
+    getTestimonialsData()
+      .then((res) => {
+        const items = (res || []).map((item: any) => ({
+          ...item,
+          ...(isKhmer ? item.translations?.kh : {}),
+          avatar: imageMap[item.avatar] || item.avatar,
+        }));
+        setTestimonials(items);
+      })
+      .catch((err) => console.error(err));
   }, [isKhmer]);
+
+
 
   return (
     <div className="tk-page-container">
@@ -101,9 +88,34 @@ export default function ToulKork() {
           <div className="tk-hero-overlay" />
         </div>
 
+        {/* Breadcrumb container aligned to the top-left corner matching site grid */}
+        <div className="absolute top-[102px] left-0 right-0 z-10 w-full max-w-[1440px] mx-auto px-6 md:px-16 hidden lg:block">
+          <Breadcrumb className="flex justify-start">
+            <BreadcrumbList className="text-[#f6fdf2] opacity-80 flex items-center gap-1.5 text-[11px] font-sans uppercase tracking-widest">
+              <BreadcrumbItem className="opacity-60 hover:opacity-100 transition-opacity">
+                <BreadcrumbLink asChild>
+                  <Link to="/">{t('nav.home', undefined, 'Home')}</Link>
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator className="opacity-30" />
+              <BreadcrumbItem className="opacity-60 hover:opacity-100 transition-opacity">
+                <BreadcrumbLink asChild>
+                  <Link to="/branches">{t('nav.branches', undefined, 'Branches')}</Link>
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator className="opacity-30" />
+              <BreadcrumbItem>
+                <BreadcrumbPage className="text-[#f6fdf2] font-semibold">
+                  {t('branchesPage.comparison.toulKorkTitle', undefined, 'Toul Kork')}
+                </BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
+        </div>
+
         <div className="tk-hero-content">
-          <h1 className="tk-hero-title">
-            {isKhmer ? <>ភោជនីយដ្ឋាន វ័នម័រ<br />ទួលគោក</> : <>One More Restaurant<br />Toul Kork</>}
+          <h1 className="page-hero-title tk-hero-title">
+            {isKhmer ? <><span className="md:whitespace-nowrap">ភោជនីយដ្ឋាន វ័នម័រ</span><br />ទួលគោក</> : <><span className="md:whitespace-nowrap">One More Restaurant</span><br />Toul Kork</>}
           </h1>
           <p className="tk-hero-desc">
             {t('branchDetails.hero.toulKork.desc')}
@@ -263,8 +275,8 @@ export default function ToulKork() {
               ? "ម្ហូបខ្មែរបុរាណធ្វើពីត្រីចំហុយក្នុងទឹកគ្រឿងខ្ទិះដូងខាប់ រុំក្នុងស្លឹកចេក។"
               : "A classic Khmer dish of fish steamed in a thick savory coconut curry custard wrapped in banana leaves."}
             image={imgDish1}
-            price="$24"
-            priceSuffix={isKhmer ? "ដុល្លារ / សុទ្ធ" : "USD / Net"}
+            price="USD 24"
+            priceSuffix={isKhmer ? "សុទ្ធ" : "/ Net"}
             actionText={t('branchDetails.chefRecs.addToCart')}
             index={0}
           />
@@ -276,8 +288,8 @@ export default function ToulKork() {
               ? "អាម៉ុកត្រីខ្មែររសជាតិឈ្ងុយឆ្ងាញ់ ចម្អិនជាមួយគ្រឿងទេសប្រពៃណី ខ្ទិះដូង និងស្លឹកញរ។"
               : "Savory Cambodian fish amok cooked in traditional spices, coconut cream, and noni leaf."}
             image={imgDish2}
-            price="$24"
-            priceSuffix={isKhmer ? "ដុល្លារ / សុទ្ធ" : "USD / Net"}
+            price="USD 24"
+            priceSuffix={isKhmer ? "សុទ្ធ" : "/ Net"}
             actionText={t('branchDetails.chefRecs.addToCart')}
             index={1}
           />
@@ -289,8 +301,8 @@ export default function ToulKork() {
               ? "ការីត្រីចំហុយតាមបែបខ្មែរ សម្បូរទៅដោយជីរក្នុងស្រុក ស្លឹកក្រូចសើច គ្រឿងគល់ស្លឹកគ្រៃ និងខ្ទិះដូង។"
               : "Rich Khmer style steamed fish curry with local herbs, kaffir lime leaf, lemongrass paste, and coconut milk."}
             image={imgDish3}
-            price="$24"
-            priceSuffix={isKhmer ? "ដុល្លារ / សុទ្ធ" : "USD / Net"}
+            price="USD 24"
+            priceSuffix={isKhmer ? "សុទ្ធ" : "/ Net"}
             actionText={t('branchDetails.chefRecs.addToCart')}
             index={2}
           />

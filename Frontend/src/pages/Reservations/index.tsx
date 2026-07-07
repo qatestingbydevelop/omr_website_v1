@@ -20,9 +20,13 @@ import {
   ChevronDown,
   ChevronUp,
   User,
+  ShoppingCart,
+  Trash2,
+  Loader2,
 } from 'lucide-react';
 import { getReservationsData, getHomeData, createReservation } from '@/lib/api';
 import { useTranslation } from '@/hooks/useTranslation';
+import { toKhmerDigits } from '@/lib/price';
 import {
   imgHeroBg2,
   imgGallery1,
@@ -30,7 +34,92 @@ import {
   imgHeroBg1,
   imageMap,
 } from '../Home/homeAssets';
+import MenuModal, { type PreOrderCart } from '@/components/MenuModal/MenuModal';
 import './index.css';
+
+// Pre-order menu items (static, not yet connected to backend)
+type PreOrderItem = {
+  id: string;
+  name: string;
+  category: 'Breakfast' | 'Lunch & Dinner' | 'Dessert' | 'Drinks';
+  price: number;
+  desc: string;
+  img: string;
+  badge?: string;
+};
+
+const PRE_ORDER_ITEMS: PreOrderItem[] = [
+  {
+    id: 'po-1',
+    name: 'Khmer Noodle Soup',
+    category: 'Breakfast',
+    price: 7,
+    desc: 'Traditional kuy teav with pork broth, rice noodles, fresh herbs & bean sprouts.',
+    img: '/src/assets/Food/Breakfast/khmer-noodle-soup.webp',
+    badge: 'Popular',
+  },
+  {
+    id: 'po-2',
+    name: 'Beef Fried Noodle',
+    category: 'Breakfast',
+    price: 8,
+    desc: 'Wok-tossed rice noodles with tender beef slices, egg & spring onions.',
+    img: '/src/assets/Food/Breakfast/beef-fried-noodle.webp',
+  },
+  {
+    id: 'po-3',
+    name: 'Seafood Fried Noodle',
+    category: 'Breakfast',
+    price: 10,
+    desc: 'Fresh seafood medley stir-fried with flat rice noodles in savory sauce.',
+    img: '/src/assets/Food/Breakfast/seafood-fried-noodle.webp',
+  },
+  {
+    id: 'po-4',
+    name: 'Fish Amok',
+    category: 'Lunch & Dinner',
+    price: 12,
+    desc: 'Creamy Khmer fish curry steamed in banana leaves with coconut & lemongrass.',
+    img: '/src/assets/Food/Lunch and Dinner/fish-amok-coconut.webp',
+    badge: 'Chef\u2019s Pick',
+  },
+  {
+    id: 'po-5',
+    name: 'Curry Lobster',
+    category: 'Lunch & Dinner',
+    price: 28,
+    desc: 'Whole lobster simmered in fragrant Khmer red curry with vegetables.',
+    img: '/src/assets/Food/Lunch and Dinner/curry-lobster.webp',
+    badge: 'Premium',
+  },
+  {
+    id: 'po-6',
+    name: 'Lok Lak',
+    category: 'Lunch & Dinner',
+    price: 14,
+    desc: 'Classic Cambodian stir-fried beef with lime-pepper dipping sauce & fried egg.',
+    img: '/src/assets/Food/Lunch and Dinner/britian-loklak.webp',
+  },
+  {
+    id: 'po-7',
+    name: 'Samlor Korko',
+    category: 'Lunch & Dinner',
+    price: 11,
+    desc: 'Traditional Khmer sour soup with catfish, green papaya & roasted rice.',
+    img: '/src/assets/Food/Lunch and Dinner/samlor-korko-catfish.webp',
+  },
+  {
+    id: 'po-8',
+    name: 'Five Signature Desserts',
+    category: 'Dessert',
+    price: 9,
+    desc: 'A curated platter of five traditional Khmer sweet treats, beautifully presented.',
+    img: '/src/assets/Food/Dessert/five-signature-dessert.webp',
+    badge: 'Signature',
+  },
+];
+
+const PRE_ORDER_CATEGORIES = ['All', 'Breakfast', 'Lunch & Dinner', 'Dessert', 'Drinks'] as const;
 
 type Branch = {
   name: string;
@@ -56,7 +145,7 @@ const iconMap: Record<string, React.ComponentType> = {
 };
 
 function GuestInformationCard({ info }: { info: any[] }) {
-  const { t } = useTranslation();
+  const { t, isKhmer } = useTranslation();
   return (
     <aside className="reservation-guest-card" aria-label={t('reservationPage.guestInformationAria', undefined, 'Guest information')}>
       <h2>{t('reservationPage.guestInformationTitle', undefined, 'Guest Information')}</h2>
@@ -73,7 +162,7 @@ function GuestInformationCard({ info }: { info: any[] }) {
 
               <div className="reservation-guest-copy">
                 <p>{item.label}</p>
-                <strong>{item.value}</strong>
+                <strong>{isKhmer ? toKhmerDigits(String(item.value)) : item.value}</strong>
               </div>
             </div>
           );
@@ -99,7 +188,7 @@ function ReservationHero({ hero, info }: { hero: any; info: any[] }) {
         <div className="reservation-hero-copy">
           <p className="reservation-hero-eyebrow">{t('reservationPage.hero.eyebrow', undefined, hero.eyebrow)}</p>
 
-          <h1 id="reservation-title">{t('reservationPage.hero.title', undefined, hero.title)}</h1>
+          <h1 className="page-hero-title" id="reservation-title">{t('reservationPage.hero.title', undefined, hero.title)}</h1>
 
           <p className="reservation-hero-description">
             {t('reservationPage.hero.desc', undefined, hero.desc)}
@@ -131,7 +220,7 @@ function FaqSection() {
     },
     {
       q: 'Can I bring my own wine?',
-      a: 'Yes, you may bring your own wine. A corkage fee of $15 per bottle applies.',
+      a: 'Yes, you may bring your own wine. A corkage fee of USD 15 per bottle applies.',
     },
     {
       q: 'Are pets allowed?',
@@ -263,7 +352,7 @@ const getMealCategoryFromTime = (
 };
 
 export default function ReservationPage() {
-  const { t, getObject } = useTranslation();
+  const { t, getObject, isKhmer } = useTranslation();
   const [resData, setResData] = useState<any>(null);
   const [homeData, setHomeData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -344,13 +433,34 @@ export default function ReservationPage() {
   };
 
   // Step 4: Occasion
-  const [selectedOccasion, setSelectedOccasion] = useState('Birthday Celebration');
+  const [selectedOccasion, setSelectedOccasion] = useState('birthdayCelebration');
 
   // Step 5: Seating
-  const [selectedSeating, setSelectedSeating] = useState('Private Room');
+  const [selectedSeating, setSelectedSeating] = useState('privateRoom');
   const [specialRequest, setSpecialRequest] = useState('');
 
+  // Step 6: Pre-Order
+  const [isMenuModalOpen, setIsMenuModalOpen] = useState(false);
+  const [preOrderCart, setPreOrderCart] = useState<PreOrderCart>({});
+  const [isPreOrderSummaryExpanded, setIsPreOrderSummaryExpanded] = useState(false);
+
+  const preOrderItemCount = Object.values(preOrderCart).reduce((s, i) => s + i.qty, 0);
+  const preOrderTotal = Object.values(preOrderCart).reduce((s, i) => s + i.price * i.qty, 0);
+
+  const handleQtyInBanner = (item: any, delta: number) => {
+    setPreOrderCart((prev) => {
+      const current = prev[item.id]?.qty ?? 0;
+      const next = Math.max(0, current + delta);
+      if (next === 0) {
+        const { [item.id]: _, ...rest } = prev;
+        return rest;
+      }
+      return { ...prev, [item.id]: { ...item, qty: next } };
+    });
+  };
+
   // Booking submit status
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   if (loading) {
@@ -369,8 +479,10 @@ export default function ReservationPage() {
     );
   }
 
-  const branchesList: Branch[] = homeData.branches.map((branch: any) => ({
+  const translatedBranches = getObject<any[]>('reservationPage.branches', []);
+  const branchesList: Branch[] = homeData.branches.map((branch: any, index: number) => ({
     ...branch,
+    ...(translatedBranches[index] || {}),
     img: imageMap[branch.img] || branch.img,
   }));
 
@@ -388,6 +500,19 @@ export default function ReservationPage() {
       value: transItem.value || item.value,
     };
   });
+
+  const localizeNumber = (value: string | number) =>
+    isKhmer ? toKhmerDigits(String(value)) : String(value);
+
+  const formatTimeDisplay = (time: string) => {
+    if (!isKhmer) return time;
+    return toKhmerDigits(time)
+      .replace(/\s*AM/i, ' ព្រឹក')
+      .replace(/\s*PM/i, ' ល្ងាច');
+  };
+
+  const selectedBranchIndex = selectedBranch === 'Toul Kork' ? 0 : 1;
+  const selectedBranchDisplay = branchesList[selectedBranchIndex]?.name || selectedBranch;
 
   // Helper date calculations
   const daysInMonth = (year: number, month: number) => new Date(year, month + 1, 0).getDate();
@@ -477,6 +602,9 @@ export default function ReservationPage() {
     };
   });
 
+  const selectedOccasionDisplay =
+    occasions.find((occasion) => occasion.id === selectedOccasion)?.name || selectedOccasion;
+
   const seatingList = getObject<any[]>('reservationPage.seatingPreferences', []);
   const seatingPreferences = [
     { id: 'indoor', name: 'Indoor', img: diningSpacesList[3]?.img || imgHeroBg1 },
@@ -490,6 +618,9 @@ export default function ReservationPage() {
       name: transSeating.name || seating.name,
     };
   });
+
+  const selectedSeatingDisplay =
+    seatingPreferences.find((seating) => seating.id === selectedSeating)?.name || selectedSeating;
 
   const getOrdinalSuffix = (day: number) => {
     if (day > 3 && day < 21) return 'th';
@@ -509,6 +640,10 @@ export default function ReservationPage() {
     const dayNum = date.getDate();
     const yearNum = date.getFullYear();
     
+    if (isKhmer) {
+      return `${localizeNumber(dayNum)} ${monthName} ${localizeNumber(yearNum)}`;
+    }
+
     return `${monthName} ${dayNum}${getOrdinalSuffix(dayNum)} ${yearNum}`;
   };
 
@@ -551,6 +686,8 @@ export default function ReservationPage() {
       }
       return;
     }
+    if (isSubmitting) return;
+
     // Prepare reservation payload 
     const payload = {
       customer_name: fullName.trim(),
@@ -561,9 +698,22 @@ export default function ReservationPage() {
       guest_count: adults + childrenCount,
       adults: adults,
       kids: childrenCount,
-      area: selectedSeating || 'Standard',
-      special_requests: specialRequest.trim() || null
+      area: ({
+        indoor: 'Indoor',
+        outdoor: 'Outdoor',
+        privateRoom: 'Private Room',
+        bigRoom: 'Big Room',
+      } as Record<string, string>)[selectedSeating] || 'Standard',
+      special_requests: specialRequest.trim() || null,
+      preordered_items: Object.values(preOrderCart).map((i) => ({
+        id: i.id,
+        name: i.name,
+        price: i.price,
+        qty: i.qty
+      }))
     };
+
+    setIsSubmitting(true);
 
     createReservation(payload)
       .then(() => {
@@ -571,7 +721,12 @@ export default function ReservationPage() {
       })
       .catch((err) => {
         console.error("Failed to submit reservation:", err);
-        alert("There was an error processing your reservation. Please make sure the backend server is running.");
+        alert(isKhmer
+          ? 'មានបញ្ហាក្នុងការដំណើរការកក់តុរបស់អ្នក។ សូមពិនិត្យថាម៉ាស៊ីនមេកំពុងដំណើរការ។'
+          : 'There was an error processing your reservation. Please make sure the backend server is running.');
+      })
+      .finally(() => {
+        setIsSubmitting(false);
       });
   };
 
@@ -582,9 +737,10 @@ export default function ReservationPage() {
     setChildrenCount(2);
     setSelectedDate(new Date(2026, 5, 18));
     setSelectedTime('06:30 AM');
-    setSelectedOccasion('Birthday Celebration');
-    setSelectedSeating('Private Room');
+    setSelectedOccasion('birthdayCelebration');
+    setSelectedSeating('privateRoom');
     setSpecialRequest('');
+    setPreOrderCart({});
     setIsSubmitted(false);
   };
 
@@ -626,7 +782,7 @@ export default function ReservationPage() {
             <div className="success-details mb-8">
               <div className="success-detail-row">
                 <span>{t('reservationPage.success.detailLabels.branch', undefined, 'Branch')}</span>
-                <strong>One More {selectedBranch}</strong>
+                <strong>{selectedBranchDisplay}</strong>
               </div>
               <div className="success-detail-row">
                 <span>{t('reservationPage.success.detailLabels.guestName', undefined, 'Guest Name')}</span>
@@ -640,9 +796,9 @@ export default function ReservationPage() {
                 <span>{t('reservationPage.success.detailLabels.guests', undefined, 'Guests')}</span>
                 <strong>
                   {t('reservationPage.success.guestsValue', {
-                    total: adults + childrenCount,
-                    adults,
-                    children: childrenCount
+                    total: localizeNumber(adults + childrenCount),
+                    adults: localizeNumber(adults),
+                    children: localizeNumber(childrenCount)
                   })}
                 </strong>
               </div>
@@ -651,7 +807,7 @@ export default function ReservationPage() {
                 <strong>
                   {t('reservationPage.success.dateTimeValue', {
                     date: formatDateDisplay(selectedDate),
-                    time: customTime || selectedTime
+                    time: formatTimeDisplay(customTime || selectedTime)
                   })}
                 </strong>
               </div>
@@ -659,11 +815,17 @@ export default function ReservationPage() {
                 <span>{t('reservationPage.success.detailLabels.seatingOccasion', undefined, 'Seating & Occasion')}</span>
                 <strong>
                   {t('reservationPage.success.seatingOccasionValue', {
-                    seating: selectedSeating,
-                    occasion: selectedOccasion
+                    seating: selectedSeatingDisplay,
+                    occasion: selectedOccasionDisplay
                   })}
                 </strong>
               </div>
+              {preOrderItemCount > 0 && (
+                <div className="success-detail-row">
+                  <span>{isKhmer ? 'តម្លៃសរុបកុម្ម៉ង់មុន' : 'Pre-order Total'}</span>
+                  <strong className="text-[#6b9158] font-bold">${preOrderTotal.toFixed(2)}</strong>
+                </div>
+              )}
             </div>
 
             <button type="button" onClick={handleReset} className="reserve-btn-primary w-full mb-4">
@@ -671,7 +833,7 @@ export default function ReservationPage() {
             </button>
             <div className="text-center pb-2">
               <Link to="/" className="text-[#6b9158] hover:text-[#4d6a3f] font-sans text-sm font-medium underline underline-offset-4 transition-colors">
-                Back to Home
+                {isKhmer ? 'ត្រឡប់ទៅទំព័រដើម' : 'Back to Home'}
               </Link>
             </div>
           </div>
@@ -686,7 +848,7 @@ export default function ReservationPage() {
               {/* Step 1: Choose Branch */}
               <div className="step-container">
                 <div className="reservation-step-heading mb-8">
-                  <span>1</span>
+                  <span>{localizeNumber(1)}</span>
                   <div>
                     <h2>{stepBranchTitle}</h2>
                     <p>{stepBranchDesc}</p>
@@ -701,11 +863,11 @@ export default function ReservationPage() {
                     className={`branch-card-btn text-left ${selectedBranch === 'Toul Kork' ? 'branch-card-btn-active' : ''}`}
                   >
                     <div className="branch-card-image-wrapper">
-                      <img src={branchesList[0]?.img} alt="Toul Kork Branch" />
+                      <img src={branchesList[0]?.img} alt={branchesList[0]?.name} />
                     </div>
                     <div className="branch-card-content">
                       <div className="branch-card-header">
-                        <h3>One More Restaurant Toul Kork</h3>
+                        <h3>{branchesList[0]?.name}</h3>
                         {selectedBranch === 'Toul Kork' && (
                           <span className="branch-check-badge">
                             <Check className="w-3.5 h-3.5 text-white" />
@@ -727,11 +889,11 @@ export default function ReservationPage() {
                     className={`branch-card-btn text-left ${selectedBranch === 'Boeung Kak' ? 'branch-card-btn-active' : ''}`}
                   >
                     <div className="branch-card-image-wrapper">
-                      <img src={branchesList[1]?.img} alt="Boeung Kak Branch" />
+                      <img src={branchesList[1]?.img} alt={branchesList[1]?.name} />
                     </div>
                     <div className="branch-card-content">
                       <div className="branch-card-header">
-                        <h3>One More Restaurant Boeung Kak</h3>
+                        <h3>{branchesList[1]?.name}</h3>
                         {selectedBranch === 'Boeung Kak' && (
                           <span className="branch-check-badge">
                             <Check className="w-3.5 h-3.5 text-white" />
@@ -753,7 +915,7 @@ export default function ReservationPage() {
               {/* Step 2: Contact Details */}
               <div className="step-container">
                 <div className="reservation-step-heading mb-8">
-                  <span>2</span>
+                  <span>{localizeNumber(2)}</span>
                   <div>
                     <h2>{stepContactTitle}</h2>
                     <p>{stepContactDesc}</p>
@@ -762,7 +924,10 @@ export default function ReservationPage() {
 
                 <div className="contact-details-grid">
                   <div className="form-group">
-                    <label htmlFor="fullName">{t('reservationPage.form.labels.fullName', undefined, 'Full Name *')}</label>
+                    <label htmlFor="fullName">
+                      {t('reservationPage.form.labels.fullName', undefined, 'Full Name')}
+                      <span className="required-star"> *</span>
+                    </label>
                     <input
                       type="text"
                       id="fullName"
@@ -774,7 +939,10 @@ export default function ReservationPage() {
                   </div>
 
                   <div className="form-group">
-                    <label htmlFor="phoneNumber">{t('reservationPage.form.labels.phoneNumber', undefined, 'Phone Number *')}</label>
+                    <label htmlFor="phoneNumber">
+                      {t('reservationPage.form.labels.phoneNumber', undefined, 'Phone Number')}
+                      <span className="required-star"> *</span>
+                    </label>
                     <input
                       type="tel"
                       id="phoneNumber"
@@ -792,7 +960,7 @@ export default function ReservationPage() {
               {/* Step 3: Guests */}
               <div className="step-container">
                 <div className="reservation-step-heading mb-8">
-                  <span>3</span>
+                  <span>{localizeNumber(3)}</span>
                   <div>
                     <h2>{stepGuestsTitle}</h2>
                     <p>{stepGuestsDesc}</p>
@@ -811,7 +979,7 @@ export default function ReservationPage() {
                       >
                         <Minus className="w-4 h-4" />
                       </button>
-                      <span className="counter-value">{adults}</span>
+                      <span className="counter-value">{localizeNumber(adults)}</span>
                       <button
                         type="button"
                         onClick={() => setAdults((prev) => prev + 1)}
@@ -833,7 +1001,7 @@ export default function ReservationPage() {
                       >
                         <Minus className="w-4 h-4" />
                       </button>
-                      <span className="counter-value">{childrenCount}</span>
+                      <span className="counter-value">{localizeNumber(childrenCount)}</span>
                       <button
                         type="button"
                         onClick={() => setChildrenCount((prev) => prev + 1)}
@@ -847,7 +1015,7 @@ export default function ReservationPage() {
                   <div className="total-guests-pill-wrapper">
                     <div className="total-guests-pill">
                       <User className="w-4 h-4 text-[#6b9158]" />
-                      <span>{t('reservationPage.form.totalGuests', { count: adults + childrenCount })}</span>
+                      <span>{t('reservationPage.form.totalGuests', { count: localizeNumber(adults + childrenCount) })}</span>
                     </div>
                   </div>
                 </div>
@@ -858,7 +1026,7 @@ export default function ReservationPage() {
               {/* Step 3 (repeated): Select Date & Time */}
               <div className="step-container">
                 <div className="reservation-step-heading mb-8">
-                  <span>3</span>
+                  <span>{localizeNumber(3)}</span>
                   <div>
                     <h2>{stepDateTimeTitle}</h2>
                     <p>{stepDateTimeDesc}</p>
@@ -870,7 +1038,7 @@ export default function ReservationPage() {
                   <div className="custom-calendar-widget">
                     <div className="calendar-header">
                       <span className="calendar-month-year">
-                        {monthNames[currentMonth]} {currentYear}
+                        {monthNames[currentMonth]} {localizeNumber(currentYear)}
                       </span>
                       <div className="calendar-nav">
                         <button type="button" onClick={handlePrevMonth} aria-label={t('reservationPage.form.ariaLabels.previousMonth', undefined, 'Previous month')}>
@@ -904,7 +1072,7 @@ export default function ReservationPage() {
                               isSelected ? 'calendar-cell-selected' : ''
                             }`}
                           >
-                            <span>{day}</span>
+                            <span>{localizeNumber(day)}</span>
                           </button>
                         );
                       })}
@@ -943,7 +1111,7 @@ export default function ReservationPage() {
                             }}
                             className={`time-slot-btn ${isSelected ? 'time-slot-btn-selected' : ''}`}
                           >
-                            {slot}
+                            {formatTimeDisplay(slot)}
                           </button>
                         );
                       })}
@@ -980,7 +1148,7 @@ export default function ReservationPage() {
                               className="time-dropdown-item"
                               onClick={() => handleSelectSuggestion(time)}
                             >
-                              {time}
+                              {formatTimeDisplay(time)}
                             </button>
                           ))}
                         </div>
@@ -995,7 +1163,7 @@ export default function ReservationPage() {
               {/* Step 4: Occasion */}
               <div className="step-container">
                 <div className="reservation-step-heading mb-8">
-                  <span>4</span>
+                  <span>{localizeNumber(4)}</span>
                   <div>
                     <h2>{stepOccasionTitle}</h2>
                     <p>{stepOccasionDesc}</p>
@@ -1005,13 +1173,13 @@ export default function ReservationPage() {
                 <div className="occasion-grid">
                   {occasions.map((occ) => {
                     const OccIcon = occ.icon;
-                    const isSelected = selectedOccasion === occ.name;
+                    const isSelected = selectedOccasion === occ.id;
 
                     return (
                       <button
                         key={occ.name}
                         type="button"
-                        onClick={() => setSelectedOccasion(occ.name)}
+                        onClick={() => setSelectedOccasion(occ.id)}
                         className={`occasion-btn-card ${isSelected ? 'occasion-btn-card-active' : ''}`}
                       >
                         <OccIcon className="w-5 h-5 mb-2 shrink-0" />
@@ -1027,7 +1195,7 @@ export default function ReservationPage() {
               {/* Step 5: Seating Preference */}
               <div className="step-container">
                 <div className="reservation-step-heading mb-8">
-                  <span>5</span>
+                  <span>{localizeNumber(5)}</span>
                   <div>
                     <h2>{stepSeatingTitle}</h2>
                     <p>{stepSeatingDesc}</p>
@@ -1036,13 +1204,13 @@ export default function ReservationPage() {
 
                 <div className="seating-grid">
                   {seatingPreferences.map((seating) => {
-                    const isSelected = selectedSeating === seating.name;
+                    const isSelected = selectedSeating === seating.id;
 
                     return (
                       <button
                         key={seating.name}
                         type="button"
-                        onClick={() => setSelectedSeating(seating.name)}
+                        onClick={() => setSelectedSeating(seating.id)}
                         className={`seating-btn-card text-left ${isSelected ? 'seating-btn-card-active' : ''}`}
                       >
                         <div className="seating-card-image-wrapper">
@@ -1055,6 +1223,97 @@ export default function ReservationPage() {
                     );
                   })}
                 </div>
+              </div>
+
+              <div className="step-divider" />
+
+              {/* Step 6: Pre-Order */}
+              <div className="step-container">
+                <div className="preorder-step-row">
+                  <div className="reservation-step-heading" style={{ marginBottom: 0 }}>
+                    <span>{localizeNumber(6)}</span>
+                    <div className="preorder-step-copy">
+                      <h2>{isKhmer ? 'កុម្ម៉ង់អាហារទុកមុន' : 'Pre-order'}</h2>
+                      <p>
+                        {isKhmer 
+                          ? 'ជម្រើសបន្ថែម — ជ្រើសរើសមុខម្ហូបជាមុន ដើម្បីឲ្យអាហាររួចរាល់នៅពេលលោកអ្នកមកដល់' 
+                          : "Optional — choose dishes ahead of time so they're ready when you arrive"}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="preorder-browse-btn"
+                    onClick={() => setIsMenuModalOpen(true)}
+                  >
+                    {isKhmer ? 'មើលបញ្ជីមុខម្ហូប' : 'Browse Menu'}
+                  </button>
+                </div>
+
+                {/* Cart pill — shows selected items */}
+                {preOrderItemCount > 0 && (
+                  <div className="preorder-cart-banner mt-6">
+                    <div className="preorder-cart-header">
+                      <div className="preorder-cart-header-left">
+                        <div className="preorder-cart-icon-wrap">
+                          <ShoppingCart className="w-5 h-5" />
+                          <span className="preorder-cart-count">{preOrderItemCount}</span>
+                        </div>
+                        <div>
+                          <p className="preorder-cart-label">{isKhmer ? 'សេចក្តីសង្ខេបនៃការកុម្ម៉ង់មុន' : 'Pre-Order Summary'}</p>
+                          <p className="preorder-cart-items-preview">
+                            {Object.values(preOrderCart)
+                              .map((i) => `${isKhmer ? (i.name_kh || i.name) : i.name} ×${i.qty}`)
+                              .join(' · ')}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="preorder-cart-header-right">
+                        <span className="preorder-cart-header-total">${preOrderTotal.toFixed(2)}</span>
+                        <button
+                          type="button"
+                          className="preorder-clear-btn"
+                          onClick={() => setPreOrderCart({})}
+                          aria-label="Clear pre-order"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="preorder-cart-items-list-container">
+                      {Object.values(preOrderCart).map((item) => (
+                        <div key={item.id} className="preorder-cart-item-row">
+                          <span className="preorder-item-row-name">
+                            {isKhmer ? (item.name_kh || item.name) : item.name}
+                          </span>
+                          <div className="preorder-item-row-actions">
+                            <span className="preorder-item-row-price">${(item.price * item.qty).toFixed(2)}</span>
+                            <div className="preorder-item-row-qty-ctrl">
+                              <button
+                                type="button"
+                                className="qty-btn"
+                                onClick={() => handleQtyInBanner(item, -1)}
+                                aria-label="Decrease quantity"
+                              >
+                                <Minus className="w-3 h-3" />
+                              </button>
+                              <span className="qty-val">{item.qty}</span>
+                              <button
+                                type="button"
+                                className="qty-btn"
+                                onClick={() => handleQtyInBanner(item, 1)}
+                                aria-label="Increase quantity"
+                              >
+                                <Plus className="w-3 h-3" />
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 <div className="special-request-wrapper mt-8">
                   <label htmlFor="specialRequest">{t('reservationPage.form.labels.specialRequest', undefined, 'Special Request')}</label>
@@ -1068,8 +1327,15 @@ export default function ReservationPage() {
                 </div>
 
                 <div className="submit-area mt-8">
-                  <button type="submit" className="reserve-btn-primary w-full">
-                    {t('reservationPage.form.submit', undefined, 'Reserve a Table')}
+                  <button type="submit" className="reserve-btn-primary w-full flex items-center justify-center gap-2" disabled={isSubmitting}>
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>{isKhmer ? 'កំពុងដំណើរការ...' : 'Processing...'}</span>
+                      </>
+                    ) : (
+                      t('reservationPage.form.submit', undefined, 'Reserve a Table')
+                    )}
                   </button>
                   <p className="cancel-notice text-center mt-3">
                     {t('reservationPage.form.cancellationNotice', undefined, 'Free cancellation up to 24 hours before your reservation.')}
@@ -1087,7 +1353,7 @@ export default function ReservationPage() {
                 <div className="summary-list">
                   <div className="summary-item summary-item-branch">
                     <span>{t('reservationPage.summary.labels.branch', undefined, 'Branch')}</span>
-                    <strong>One More {selectedBranch}</strong>
+                    <strong>{selectedBranchDisplay}</strong>
                   </div>
 
                   <div className="summary-item">
@@ -1103,9 +1369,12 @@ export default function ReservationPage() {
                   <div className="summary-item">
                     <span>{t('reservationPage.summary.labels.guests', undefined, 'Guests')}</span>
                     <strong>
-                      {t('reservationPage.form.totalGuests', { count: adults + childrenCount })}
+                      {t('reservationPage.form.totalGuests', { count: localizeNumber(adults + childrenCount) })}
                       <span className="guest-breakdown">
-                        {t('reservationPage.summary.guestBreakdown', { adults, children: childrenCount })}
+                        {t('reservationPage.summary.guestBreakdown', {
+                          adults: localizeNumber(adults),
+                          children: localizeNumber(childrenCount)
+                        })}
                       </span>
                     </strong>
                   </div>
@@ -1116,8 +1385,8 @@ export default function ReservationPage() {
                       {formatDateDisplay(selectedDate)}
                       <span className="time-tag">
                         {t('reservationPage.summary.timeTag', {
-                          time: (customTime || selectedTime).toLowerCase(),
-                          category: translatedTimeCategory(timeCategory).toLowerCase()
+                          time: formatTimeDisplay(customTime || selectedTime),
+                          category: translatedTimeCategory(timeCategory)
                         })}
                       </span>
                     </strong>
@@ -1125,13 +1394,45 @@ export default function ReservationPage() {
 
                   <div className="summary-item">
                     <span>{t('reservationPage.summary.labels.occasion', undefined, 'Occasion')}</span>
-                    <strong>{selectedOccasion}</strong>
+                    <strong>{selectedOccasionDisplay}</strong>
                   </div>
 
                   <div className="summary-item">
                     <span>{t('reservationPage.summary.labels.seating', undefined, 'Seating')}</span>
-                    <strong>{selectedSeating}</strong>
+                    <strong>{selectedSeatingDisplay}</strong>
                   </div>
+
+                  {preOrderItemCount > 0 && (
+                    <div className="summary-item-preorder">
+                      <button
+                        type="button"
+                        className="summary-preorder-toggle"
+                        onClick={() => setIsPreOrderSummaryExpanded(!isPreOrderSummaryExpanded)}
+                        aria-expanded={isPreOrderSummaryExpanded}
+                      >
+                        <span>{isKhmer ? 'មុខម្ហូបកុម្ម៉ង់មុន' : 'Pre-ordered Items'} ({preOrderItemCount})</span>
+                        {isPreOrderSummaryExpanded ? (
+                          <ChevronUp className="w-4 h-4 text-[#6b9158]" />
+                        ) : (
+                          <ChevronDown className="w-4 h-4 text-[#6b9158]" />
+                        )}
+                      </button>
+                      {isPreOrderSummaryExpanded && (
+                        <div className="summary-preorder-list">
+                          {Object.values(preOrderCart).map((i) => (
+                            <div key={i.id} className="summary-preorder-subitem">
+                              <span className="subitem-name">{isKhmer ? (i.name_kh || i.name) : i.name}</span>
+                              <span className="subitem-qty">×{i.qty}</span>
+                            </div>
+                          ))}
+                          <div className="summary-preorder-total">
+                            <span>{isKhmer ? 'សរុប' : 'Total Price'}:</span>
+                            <strong>${preOrderTotal.toFixed(2)}</strong>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 <p className="arrival-notice">
@@ -1142,9 +1443,17 @@ export default function ReservationPage() {
                   <button
                     type="button"
                     onClick={handleReservationSubmit}
-                    className="reserve-btn-primary w-full"
+                    className="reserve-btn-primary w-full flex items-center justify-center gap-2"
+                    disabled={isSubmitting}
                   >
-                    {t('reservationPage.summary.reserveButton', undefined, 'Reserve a Table')}
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>{isKhmer ? 'កំពុងដំណើរការ...' : 'Processing...'}</span>
+                      </>
+                    ) : (
+                      t('reservationPage.summary.reserveButton', undefined, 'Reserve a Table')
+                    )}
                   </button>
 
                   <a
@@ -1161,6 +1470,14 @@ export default function ReservationPage() {
 
       {/* FAQ Section */}
       <FaqSection />
+
+      {/* Menu Modal */}
+      <MenuModal
+        isOpen={isMenuModalOpen}
+        onClose={() => setIsMenuModalOpen(false)}
+        cart={preOrderCart}
+        onCartChange={setPreOrderCart}
+      />
     </div>
   );
 }
