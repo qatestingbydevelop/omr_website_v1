@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import whiteLogo from '@/assets/omr_logo_white.webp';
@@ -53,10 +53,14 @@ function NavbarLogo({ mobile = false }: { mobile?: boolean }) {
   );
 }
 
-function LanguageFlag({ language }: { language: string }) {
+function LanguageFlag({ language, show }: { language: string; show: boolean }) {
   const flagSrc = language === 'EN'
     ? '/flags/cambodia.svg'
     : '/flags/united-kingdom.svg';
+
+  if (!show) {
+    return <span className="navbar-language-flag navbar-language-flag-hidden" aria-hidden="true" />;
+  }
 
   return (
     <img className="navbar-language-flag" src={flagSrc} alt="" />
@@ -75,6 +79,8 @@ export default function Navbar() {
   } = useAppStore();
 
   const [scrolled, setScrolled] = useState(false);
+  const [showLanguageFlag, setShowLanguageFlag] = useState(false);
+  const mobileMenuRef = useRef<HTMLDivElement | null>(null);
 
   const isHomePage = location.pathname === '/';
   const isToulKorkPage =
@@ -85,10 +91,28 @@ export default function Navbar() {
     location.pathname === '/restaurants/boeung-kak';
   const isGalleryPage = location.pathname === '/gallery';
   const isEventsPage = location.pathname === '/events';
+  const isMenuPage = location.pathname === '/menu';
 
   const isReservationPage =
     location.pathname === '/reservations' ||
     location.pathname === '/reservation';
+
+  useEffect(() => {
+    if (document.readyState === 'complete') {
+      setShowLanguageFlag(true);
+      return undefined;
+    }
+
+    const handleLoad = () => {
+      setShowLanguageFlag(true);
+    };
+
+    window.addEventListener('load', handleLoad, { once: true });
+
+    return () => {
+      window.removeEventListener('load', handleLoad);
+    };
+  }, []);
 
   useEffect(() => {
     if (isReservationPage) {
@@ -97,13 +121,14 @@ export default function Navbar() {
     }
 
     const handleScroll = () => {
-      if (isHomePage || isToulKorkPage || isBoeungKakPage || isGalleryPage || isEventsPage) {
+      if (isHomePage || isToulKorkPage || isBoeungKakPage || isGalleryPage || isEventsPage || isMenuPage) {
         const heroSection =
           document.getElementById('home-hero') ||
           document.getElementById('toulkork-hero') ||
           document.getElementById('boeungkak-hero') ||
           document.getElementById('gallery-hero') ||
-          document.getElementById('events-hero');
+          document.getElementById('events-hero') ||
+          document.getElementById('menu-hero');
 
         if (!heroSection) {
           setScrolled(false);
@@ -126,7 +151,16 @@ export default function Navbar() {
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('resize', handleScroll);
     };
-  }, [isHomePage, isReservationPage, isGalleryPage, isEventsPage, isToulKorkPage, isBoeungKakPage]);
+  }, [isHomePage, isReservationPage, isGalleryPage, isEventsPage, isMenuPage, isToulKorkPage, isBoeungKakPage]);
+
+  useEffect(() => {
+    const shouldCompactMenuNav = isMenuPage && scrolled;
+    document.body.classList.toggle('menu-page-nav-compact', shouldCompactMenuNav);
+
+    return () => {
+      document.body.classList.remove('menu-page-nav-compact');
+    };
+  }, [isMenuPage, scrolled]);
 
   useEffect(() => {
     setMobileMenuOpen(false);
@@ -137,6 +171,8 @@ export default function Navbar() {
       return;
     }
 
+    const isDesktopCompactDropdown =
+      isMenuPage && scrolled && window.innerWidth >= 1024;
     const previousOverflow = document.body.style.overflow;
 
     const handleEscape = (event: KeyboardEvent) => {
@@ -145,16 +181,30 @@ export default function Navbar() {
       }
     };
 
-    document.body.style.overflow = 'hidden';
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target;
+
+      if (target instanceof Node && !mobileMenuRef.current?.contains(target)) {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    if (!isDesktopCompactDropdown) {
+      document.body.style.overflow = 'hidden';
+    }
+
     document.addEventListener('keydown', handleEscape);
+    document.addEventListener('pointerdown', handlePointerDown, true);
 
     return () => {
       document.body.style.overflow = previousOverflow;
       document.removeEventListener('keydown', handleEscape);
+      document.removeEventListener('pointerdown', handlePointerDown, true);
     };
-  }, [mobileMenuOpen, setMobileMenuOpen]);
+  }, [isMenuPage, mobileMenuOpen, scrolled, setMobileMenuOpen]);
 
   const toggleLanguage = () => {
+    window.dispatchEvent(new Event('omr:before-language-toggle'));
     setLanguage(language === 'EN' ? 'KH' : 'EN');
   };
 
@@ -167,7 +217,7 @@ export default function Navbar() {
 
     return (
       <nav
-        className={`navbar navbar-${version} ${isReservationPage ? 'navbar-reservation-static' : ''
+        className={`navbar navbar-${version} ${isMenuPage && scrolled ? 'navbar-menu-desktop-compact' : ''} ${isReservationPage ? 'navbar-reservation-static' : ''
           }`}
       >
         <div className="navbar-inner">
@@ -220,18 +270,18 @@ export default function Navbar() {
                   : t('language.switchToEnglish')
               }
             >
-              <LanguageFlag language={language} />
+              <LanguageFlag language={language} show={showLanguageFlag} />
             </button>
           </div>
 
-          <div className="navbar-mobile-wrapper">
+          <div className="navbar-mobile-wrapper" ref={mobileMenuRef}>
             <button
               type="button"
               className={`navbar-mobile-menu-button ${mobileMenuOpen ? 'navbar-mobile-menu-button-open' : ''
                 }`}
               aria-label={t('nav.aria.openMenu')}
               aria-expanded={mobileMenuOpen}
-              onClick={() => setMobileMenuOpen(true)}
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             >
               <span className="navbar-mobile-menu-icon">
                 <span />
@@ -267,10 +317,10 @@ export default function Navbar() {
                       language === 'EN'
                         ? t('language.switchToKhmer')
                         : t('language.switchToEnglish')
-                    }
-                  >
-                    <LanguageFlag language={language} />
-                  </button>
+                      }
+                    >
+                      <LanguageFlag language={language} show={showLanguageFlag} />
+                    </button>
 
                   <button
                     type="button"

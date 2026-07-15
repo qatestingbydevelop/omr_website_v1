@@ -20,6 +20,7 @@ export interface DishCardProps extends React.HTMLAttributes<HTMLDivElement> {
   index?: number
   onActionClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void
   showAction?: boolean
+  showCategory?: boolean
 }
 
 const cardContainerRadius = {
@@ -44,6 +45,7 @@ export function DishCard({
   index,
   onActionClick,
   showAction = true,
+  showCategory = true,
   ...props
 }: DishCardProps) {
   const { isKhmer } = useTranslation()
@@ -51,6 +53,8 @@ export function DishCard({
   const localizedPriceSuffix = isKhmer
     ? (priceSuffix === "per person" ? "" : priceSuffix)
     : priceSuffix
+  const usdPriceMatch = !isKhmer ? localizedPrice.match(/^USD\s+(.+)$/) : null
+  const khmerPriceMatch = isKhmer ? localizedPrice.match(/^(.+)\s+(\S+)$/) : null
   
   const shapes: DishFrameVariant[] = ["right-leaf", "dome", "left-leaf"]
   const activeVariant = variant || (typeof index === "number" ? shapes[index % 3] : "right-leaf")
@@ -66,19 +70,20 @@ export function DishCard({
     >
       <div className="relative w-full">
         <DishImageFrame src={image} alt={name} variant={activeVariant} />
-        {badge && (
-          <ChefBadge>
-            {typeof badge === "string" ? badge : undefined}
-          </ChefBadge>
-        )}
       </div>
 
       <div className="flex flex-col flex-grow p-6 md:p-8 pt-4 md:pt-6">
-        <span className="text-[#6b9158] font-sans text-[11px] font-bold uppercase tracking-[0.15em] mb-2 block">
-          {category}
-        </span>
+        {badge ? (
+          <ChefBadge className="mb-3">
+            {typeof badge === "string" ? badge : undefined}
+          </ChefBadge>
+        ) : showCategory ? (
+          <span className="text-[#6b9158] font-sans text-[11px] font-bold uppercase tracking-[0.15em] mb-2 block">
+            {category}
+          </span>
+        ) : null}
 
-        <h3 className="dish-card-title font-serif text-[32px] text-[#212d1b] font-semibold tracking-wide leading-tight mb-3">
+        <h3 className="dish-card-title font-serif text-[32px] text-[#212d1b] font-medium tracking-wide leading-tight mb-3">
           {name}
         </h3>
 
@@ -89,12 +94,32 @@ export function DishCard({
         )}
 
         <div className="dish-card-footer flex items-center justify-between pt-2 mt-auto">
-          <div className="flex items-baseline">
-            <span className="dish-card-price text-[#212d1b] font-serif text-[32px] font-bold leading-none">
-              {localizedPrice}
-            </span>
+          <div className="flex items-baseline gap-2">
+            {usdPriceMatch ? (
+              <>
+                <span className="dish-card-currency text-[#212d1b] font-sans text-[22px] font-normal leading-none">
+                  USD
+                </span>
+                <span className="dish-card-price text-[#212d1b] font-serif text-[42px] font-medium leading-none">
+                  {usdPriceMatch[1]}
+                </span>
+              </>
+            ) : khmerPriceMatch ? (
+              <>
+                <span className="dish-card-price text-[#212d1b] font-serif text-[42px] font-medium leading-none">
+                  {khmerPriceMatch[1]}
+                </span>
+                <span className="dish-card-currency text-[#212d1b] font-sans text-[22px] font-normal leading-none">
+                  {khmerPriceMatch[2]}
+                </span>
+              </>
+            ) : (
+              <span className="dish-card-price text-[#212d1b] font-serif text-[42px] font-medium leading-none">
+                {localizedPrice}
+              </span>
+            )}
             {localizedPriceSuffix && (
-              <span className="text-xs text-[#646860]/80 font-sans font-light ml-1.5">
+              <span className="text-xs text-[#646860]/80 font-sans font-light">
                 {localizedPriceSuffix}
               </span>
             )}

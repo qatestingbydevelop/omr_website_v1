@@ -12,46 +12,52 @@
   padding: 0 64px;
 }
 
-.home-testimonials-section .ts-container {
-  max-width: none;
-  padding-right: 0;
-  padding-left: 0;
-}
-
-.home-testimonials-section .ts-container > .text-center {
-  padding-right: 24px;
-  padding-left: 24px;
-}
-
-.home-testimonials-section .ts-track {
-  --home-testimonial-edge: clamp(20px, 6.7vw, 128px);
-
-  padding-right: var(--home-testimonial-edge);
-  padding-left: var(--home-testimonial-edge);
-  scroll-padding-left: var(--home-testimonial-edge);
-}
-
 .ts-viewport {
-  width: 100%;
+  width: 100vw;
   margin-top: 48px;
+  margin-left: calc(50% - 50vw);
 }
 
 .ts-track {
+  --ts-track-edge: clamp(20px, 6.7vw, 128px);
+
   display: flex;
   align-items: stretch;
   gap: 22px;
   overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-padding-left: 1px;
-  padding: 10px 6px 26px;
-  margin: -10px -6px -26px;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-left: var(--ts-track-edge);
+  scroll-behavior: smooth;
+  padding: 10px var(--ts-track-edge) 26px;
+  margin: -10px 0 -26px;
   animation: ts-track-enter 0.36s ease both;
   -ms-overflow-style: none;
   scrollbar-width: none;
+  touch-action: pan-x pan-y;
+  -webkit-overflow-scrolling: touch;
+  cursor: grab;
+  user-select: none;
+  overflow-anchor: none;
 }
 
 .ts-track::-webkit-scrollbar {
   display: none;
+}
+
+.ts-track:active {
+  cursor: grabbing;
+}
+
+.ts-track-dragging {
+  scroll-snap-type: none;
+  cursor: grabbing;
+}
+
+.ts-track-free-scroll {
+  scroll-snap-type: none;
+  scroll-behavior: auto;
 }
 
 .ts-card {
@@ -71,6 +77,7 @@
     0 14px 36px rgba(65, 94, 48, 0.08);
   text-align: left;
   scroll-snap-align: start;
+  scroll-snap-stop: normal;
   transform: translateY(0);
   transition:
     transform 0.35s cubic-bezier(0.2, 0.75, 0.25, 1),
@@ -270,7 +277,7 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .ts-card:hover {
+  .ts-track:not(.ts-track-dragging) .ts-card:hover {
     border-color: rgba(105, 142, 82, 0.34);
     box-shadow:
       0 4px 8px rgba(38, 59, 28, 0.04),
@@ -342,7 +349,7 @@
   }
 
   .ts-container {
-    padding: 0 20px;
+    padding: 0 16px;
   }
 
   .ts-viewport {
