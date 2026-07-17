@@ -13,27 +13,30 @@ import { useTranslation } from '@/hooks/useTranslation';
 
 import heroImage from '@/assets/home-v2/43310dd2158ca5c7f7d098abf280dc14124d42de.webp';
 import toulKorkImage from '@/assets/home-v2/3ec2cb399ae1a979be0576b7024f314c93994687.webp';
+import omr2008Image from '@/assets/OMR 2008.png';
 import boeungKakImage from '@/assets/home-v2/9589c143859fce389be35b08b186282f736d9245.webp';
-import signatureDishImage from '@/assets/home-v2/36191a3943135f3542a0fe8b80adee304f122115.webp';
+import omrTkImage from '@/assets/compressed_OMR TK.webp';
+import omrBkImage from '@/assets/compressed_OMR Bk edited.webp';
+import presentImage from '@/assets/present.png';
 import privateRoomImage from '@/assets/home-v2/480cb1d76af2706b9692b726ad26ec2bf396f8c8.webp';
 import celebrationImage from '@/assets/home-v2/e900cacb721f9c81cd07b8415a03f20f42a39856.webp';
 import cateringImage from '@/assets/home-v2/07e47044152ad38cdbb1bda5ae392fb848e3a37a.webp';
 import communityImage from '@/assets/home-v2/9826b8c118c911c852174f3c0d0204245fd0da48.webp';
 import kidsImage from '@/assets/home-v2/e8f4b56e423777f3f6c3df39c6ef78914b278e17.webp';
-import hospitalityImage from '@/assets/Event & Celebrations card-2.webp';
+import hospitalityImage from '@/assets/omr-hospitality.webp';
 import finalCtaImage from '@/assets/home-v2/31b0910d38c033be0ce5292cf4a1d68688308c6b.webp';
-import headChefImage from '@/assets/about/hor-chanthan.png';
-import serviceTeamImage from '@/assets/about/service-team.png';
-import chefTeamImage from '@/assets/about/chef-team.png';
-import operationsTeamImage from '@/assets/about/operations-team.png';
-import careersTeamImage from '@/assets/about/careers-team.png';
+import chefTkImage from '@/assets/Chef tk.webp';
+import chefBkImage from '@/assets/chef bk.jpg';
+import chefAndStaffTkImage from '@/assets/about/chefandstaff-TK.jpg';
+import chefAndStaffBkImage from '@/assets/about/chefandstaff-BK.jpg';
+import careersTeamImage from '@/assets/about/careers-team.webp';
 import './index.css';
 
 const timeline = [
-  { year: '2008', image: toulKorkImage, title: 'Our Story Begins', text: 'One More Restaurant begins with a vision to preserve Khmer flavors.' },
-  { year: '2018', image: boeungKakImage, title: 'Expanding Roots', text: 'Our second home opens, bringing our signature hospitality to a vibrant neighborhood.' },
-  { year: '2023', image: privateRoomImage, title: 'A New Chapter', text: 'Private dining and celebrations grow into an important part of the One More experience.' },
-  { year: 'Today', image: signatureDishImage, title: 'Serving Phnom Penh', text: 'We continue serving families, businesses, and celebrations across Phnom Penh.' },
+  { year: '2008', image: omr2008Image, title: 'Our Story Begins', text: 'One More Restaurant begins with a vision to preserve Khmer flavors.' },
+  { year: '2018', image: omrTkImage, title: 'Expanding Roots', text: 'Our second home opens, bringing our signature hospitality to a vibrant neighborhood.' },
+  { year: '2023', image: omrBkImage, title: 'A New Chapter', text: 'Private dining and celebrations grow into an important part of the One More experience.' },
+  { year: 'Today', image: presentImage, title: 'Serving Phnom Penh', text: 'We continue serving families, businesses, and celebrations across Phnom Penh.' },
 ];
 
 const reasons = [
@@ -44,10 +47,10 @@ const reasons = [
 ];
 
 const people = [
-  { image: headChefImage, title: 'Hor Chanthan', role: 'Head Chef', text: 'A kitchen built on precision, respect for ingredients, and the joy of sharing heritage recipes.' },
-  { image: serviceTeamImage, title: 'Service Team', role: '', text: 'Warm, attentive, and genuinely invested in making every guest feel at home.' },
-  { image: chefTeamImage, title: 'Our Chef Team', role: '', text: 'Khmer cuisine is an art form that tells the story of our land. Our mission is to elevate these ancient flavors while remaining fiercely loyal to the techniques passed down through generations.' },
-  { image: operationsTeamImage, title: 'Operations Team', role: '', text: 'Behind every celebration is a team that cares for every detail, from planning to execution.' },
+  { image: chefTkImage, title: 'Hor Chanthan', role: 'Head Chef', text: 'Head Chef at Tuol Kork Branch. A kitchen built on precision, respect for ingredients, and the joy of sharing heritage recipes.' },
+  { image: chefBkImage, title: 'Khlara', role: 'Head Chef', text: 'Head Chef at Boeung Kak Branch. Warm, attentive, and genuinely invested in making every guest feel at home.' },
+  { image: chefAndStaffTkImage, title: 'Toul Kork Team', role: '', text: 'The Toul Kork chef and service team bring heritage recipes, warm hospitality, and careful service to every guest experience.' },
+  { image: chefAndStaffBkImage, title: 'Boeung Kak Team', role: '', text: 'The Boeung Kak chef and service team work together to welcome every guest with care, warmth, and authentic Khmer hospitality.', imageClassName: 'about-people-image-bk-team' },
 ];
 
 const toKhmerDigits = (value: string) =>
@@ -77,7 +80,7 @@ const khmerCopy: Record<string, string> = {
   'Mission': 'បេសកកម្ម',
   'To serve excellent Khmer food with thoughtful choices, warm service, and memorable experiences.': 'បម្រើម្ហូបខ្មែរដ៏ល្អឥតខ្ចោះ ជាមួយជម្រើសដ៏យកចិត្តទុកដាក់ សេវាកម្មកក់ក្តៅ និងបទពិសោធន៍ដែលគួរឱ្យចងចាំ។',
   "Guests' Choice": 'ជម្រើសរបស់ភ្ញៀវ',
-  'Why Guests Choose One More': 'ហេតុអ្វីភ្ញៀវជ្រើសរើស វ័ន ម័រ',
+  'Why Guests Choose One More': 'ហេតុអ្វីភ្ញៀវជ្រើសរើសវ័នម៉រ',
   'Authentic Khmer Cuisine': 'ម្ហូបខ្មែរដ៏ពិតប្រាកដ',
   'Traditional recipes prepared with care, quality ingredients, and contemporary refinement.': 'រូបមន្តប្រពៃណីរៀបចំដោយការយកចិត្តទុកដាក់ គ្រឿងផ្សំមានគុណភាព និងការច្នៃប្រឌិតបែបទំនើប។',
   'Spaces For Every Occasion': 'ទីកន្លែងសម្រាប់គ្រប់ឱកាស',
@@ -86,20 +89,23 @@ const khmerCopy: Record<string, string> = {
   'Experienced planning and thoughtful service for intimate or large celebrations.': 'ការរៀបចំប្រកបដោយបទពិសោធន៍ និងសេវាកម្មយកចិត្តទុកដាក់ សម្រាប់កម្មវិធីតូច ឬធំ។',
   'Hospitality Since 2008': 'បដិសណ្ឋារកិច្ចតាំងពីឆ្នាំ ២០០៨',
   'A dedicated team delivering warm and memorable Khmer dining experiences.': 'ក្រុមការងារដែលប្តេជ្ញាផ្តល់បទពិសោធន៍ម្ហូបខ្មែរដ៏កក់ក្តៅ និងគួរឱ្យចងចាំ។',
-  'Our Promise': 'ការសន្យារបស់យើង',
+  'Our Commitment': 'ការប្តេជ្ញាចិត្តរបស់យើង',
   "Preserving Cambodia's culinary traditions.": 'ថែរក្សាប្រពៃណីម្ហូបអាហាររបស់កម្ពុជា។',
   'Warm Hospitality': 'បដិសណ្ឋារកិច្ចដ៏កក់ក្តៅ',
   'Welcoming every guest with genuine care.': 'ស្វាគមន៍ភ្ញៀវគ្រប់រូបដោយការយកចិត្តទុកដាក់ពិតប្រាកដ។',
   'Memorable Experiences': 'បទពិសោធន៍ដែលគួរឱ្យចងចាំ',
   'Creating moments worth remembering.': 'បង្កើតពេលវេលាដ៏មានតម្លៃសម្រាប់ការចងចាំ។',
   'Our People': 'ក្រុមការងាររបស់យើង',
-  'The People Behind One More': 'មនុស្សនៅពីក្រោយ វ័ន ម័រ',
+  'The People Behind One More': 'មនុស្សនៅពីក្រោយ វ័នម៉រ',
   'Hor Chanthan': 'ហ័រ ចាន់ថាន់',
+  'Khlara': 'ខ្លា រ៉ា',
   'Head Chef': 'មេចុងភៅ',
+  'Head Chef at Tuol Kork Branch. A kitchen built on precision, respect for ingredients, and the joy of sharing heritage recipes.': 'មេចុងភៅនៅសាខាទួលគោក។ ផ្ទះបាយមួយដែលផ្អែកលើភាពម៉ត់ចត់ ការគោរពចំពោះគ្រឿងផ្សំ និងសេចក្តីរីករាយក្នុងការចែករំលែករូបមន្តបេតិកភណ្ឌ។',
+  'Head Chef at Boeung Kak Branch. Warm, attentive, and genuinely invested in making every guest feel at home.': 'មេចុងភៅនៅសាខាបឹងកក់។ កក់ក្តៅ យកចិត្តទុកដាក់ និងខិតខំធ្វើឱ្យភ្ញៀវគ្រប់រូបមានអារម្មណ៍ដូចនៅផ្ទះ។',
   'A kitchen built on precision, respect for ingredients, and the joy of sharing heritage recipes.': 'ផ្ទះបាយមួយដែលផ្អែកលើភាពម៉ត់ចត់ ការគោរពចំពោះគ្រឿងផ្សំ និងសេចក្តីរីករាយក្នុងការចែករំលែករូបមន្តបេតិកភណ្ឌ។',
   'Our Culinary Team': 'ក្រុមចុងភៅរបស់យើង',
-  'Our Chef Team': 'ក្រុមចុងភៅរបស់យើង',
-  'Khmer cuisine is an art form that tells the story of our land. Our mission is to elevate these ancient flavors while remaining fiercely loyal to the techniques passed down through generations.': 'ម្ហូបខ្មែរគឺជាសិល្បៈមួយដែលបង្ហាញពីរឿងរ៉ាវនៃទឹកដីរបស់យើង។ បេសកកម្មរបស់យើងគឺលើកកម្ពស់រសជាតិបុរាណទាំងនេះ ខណៈពេលរក្សាភាពស្មោះត្រង់ចំពោះបច្ចេកទេសដែលបានបន្តពីមួយជំនាន់ទៅមួយជំនាន់។',
+  'Toul Kork Team': 'ក្រុមសាខាទួលគោក',
+  'The Toul Kork chef and service team bring heritage recipes, warm hospitality, and careful service to every guest experience.': 'ក្រុមចុងភៅ និងក្រុមសេវាកម្មសាខាទួលគោក នាំមកនូវរូបមន្តបេតិកភណ្ឌ បដិសណ្ឋារកិច្ចកក់ក្តៅ និងសេវាកម្មយកចិត្តទុកដាក់ដល់បទពិសោធន៍ភ្ញៀវគ្រប់រូប។',
   'Guardians of Khmer Flavor': 'អ្នកថែរក្សារសជាតិខ្មែរ',
   'Precision, respect for ingredients, and the joy of sharing heritage recipes.': 'ភាពម៉ត់ចត់ ការគោរពគ្រឿងផ្សំ និងសេចក្តីរីករាយក្នុងការចែករំលែករូបមន្តបេតិកភណ្ឌ។',
   'Service Team': 'ក្រុមសេវាកម្ម',
@@ -109,27 +115,27 @@ const khmerCopy: Record<string, string> = {
   'Our Event Team': 'ក្រុមរៀបចំកម្មវិធីរបស់យើង',
   'Celebrations With Heart': 'ការប្រារព្ធពិធីដោយយកចិត្តទុកដាក់',
   'Creative, experienced, and ready to make every gathering feel personal.': 'ច្នៃប្រឌិត មានបទពិសោធន៍ និងត្រៀមធ្វើឱ្យគ្រប់ការជួបជុំមានភាពពិសេស។',
-  'Operations Team': 'ក្រុមប្រតិបត្តិការ',
-  'Behind every celebration is a team that cares for every detail, from planning to execution.': 'នៅពីក្រោយរាល់កម្មវិធីអបអរសាទរ មានក្រុមការងារដែលយកចិត្តទុកដាក់លើគ្រប់ព័ត៌មានលម្អិត ចាប់ពីការរៀបចំផែនការរហូតដល់ការអនុវត្ត។',
+  'Boeung Kak Team': 'ក្រុមសាខាបឹងកក់',
+  'The Boeung Kak chef and service team work together to welcome every guest with care, warmth, and authentic Khmer hospitality.': 'ក្រុមចុងភៅ និងក្រុមសេវាកម្មសាខាបឹងកក់ សហការគ្នាស្វាគមន៍ភ្ញៀវគ្រប់រូបដោយការយកចិត្តទុកដាក់ ភាពកក់ក្តៅ និងបដិសណ្ឋារកិច្ចខ្មែរពិតប្រាកដ។',
   'The People Behind It All': 'អ្នកនៅពីក្រោយភាពជោគជ័យ',
   'Caring for every detail, from planning and sourcing to daily service.': 'យកចិត្តទុកដាក់លើគ្រប់ព័ត៌មានលម្អិត ចាប់ពីការរៀបចំ និងការផ្គត់ផ្គង់ ដល់សេវាកម្មប្រចាំថ្ងៃ។',
   'Our Number': 'តួលេខរបស់យើង',
-  'One More In Numbers': 'វ័ន ម័រ ជាតួលេខ',
+  'One More In Numbers': 'វ័នម៉រ ជាតួលេខ',
   'Menu Items': 'មុខម្ហូប',
   'Rooms & Event Spaces': 'បន្ទប់ និងទីធ្លាកម្មវិធី',
   'Maximum Capacity': 'សមត្ថភាពទទួលអតិបរមា',
   'Branches': 'សាខា',
   'Team Members': 'សមាជិកក្រុមការងារ',
   'Khmer Culture': 'វប្បធម៌ខ្មែរ',
-  'The Spirit of Khmer Hospitality': 'ស្មារតីនៃបដិសណ្ឋារកិច្ចខ្មែរ',
-  'In Khmer culture, dining is more than a meal—it is a sincere ritual of togetherness. We believe hospitality begins with the warmth of the host.': 'ក្នុងវប្បធម៌ខ្មែរ ការទទួលទានអាហារមានន័យលើសពីអាហារមួយពេល—វាជាពិធីនៃការជួបជុំដោយស្មោះស្ម័គ្រ។ យើងជឿថាបដិសណ្ឋារកិច្ចចាប់ផ្តើមពីភាពកក់ក្តៅរបស់ម្ចាស់ផ្ទះ។',
-  'From fresh local ingredients to the careful presentation of every dish, we honor this tradition in every moment.': 'ចាប់ពីគ្រឿងផ្សំក្នុងស្រុកស្រស់ៗ ដល់ការរៀបចំមុខម្ហូបនីមួយៗដោយយកចិត្តទុកដាក់ យើងគោរពប្រពៃណីនេះគ្រប់ពេលវេលា។',
+  'The Spirit of Khmer Hospitality': 'ស្មារតីបដិសណ្ឋារកិច្ចខ្មែរ',
+  'For us, Khmer hospitality starts at the table: a warm welcome, food made with care, and time shared without hurry.': 'សម្រាប់យើង បដិសណ្ឋារកិច្ចខ្មែរចាប់ផ្តើមពីតុអាហារ៖ ការស្វាគមន៍យ៉ាងកក់ក្តៅ ម្ហូបដែលធ្វើដោយចិត្ត និងពេលវេលាដែលចែករំលែកដោយស្រួលៗ។',
+  'We choose fresh local ingredients, cook with respect for familiar flavors, and serve each guest as if they were part of our own home.': 'យើងជ្រើសរើសគ្រឿងផ្សំស្រស់ក្នុងស្រុក ចម្អិនដោយគោរពរសជាតិដែលស្គាល់ និងបម្រើភ្ញៀវគ្រប់រូបដូចជាសមាជិកក្នុងផ្ទះរបស់យើង។',
   'Learn More': 'ស្វែងយល់បន្ថែម',
   'Moments': 'ពេលវេលា',
   'Moments That Matter': 'ពេលវេលាដែលមានអត្ថន័យ',
   'events hosted with care and excellence.': 'កម្មវិធីដែលបានរៀបចំដោយការយកចិត្តទុកដាក់ និងឧត្តមភាព។',
   'Careers': 'ការងារ',
-  'Grow With One More': 'រីកចម្រើនជាមួយ វ័ន ម័រ',
+  'Grow With One More': 'រីកចម្រើនជាមួយ វ័នម៉រ',
   'We are a team of storytellers, chefs, and hosts dedicated to preserving Khmer heritage through exceptional hospitality.': 'យើងជាក្រុមអ្នកនិទានរឿង ចុងភៅ និងអ្នកបដិសណ្ឋារកិច្ច ដែលប្តេជ្ញាថែរក្សាបេតិកភណ្ឌខ្មែរ តាមរយៈសេវាកម្មដ៏ល្អឥតខ្ចោះ។',
   'Career opportunities across culinary, service, and events.': 'ឱកាសការងារផ្នែកចុងភៅ សេវាកម្ម និងការរៀបចំកម្មវិធី។',
   'A supportive team environment built on respect and excellence.': 'បរិយាកាសក្រុមការងារគាំទ្រគ្នា ដែលកសាងឡើងលើការគោរព និងឧត្តមភាព។',
@@ -139,11 +145,11 @@ const khmerCopy: Record<string, string> = {
   'Whether you are joining us for a family dinner, business meeting, or special celebration, we look forward to welcoming you.': 'មិនថាអ្នកមកទទួលទានអាហារជាមួយគ្រួសារ ប្រជុំអាជីវកម្ម ឬប្រារព្ធកម្មវិធីពិសេស យើងរង់ចាំស្វាគមន៍អ្នកជានិច្ច។',
   'Plan Your Event': 'រៀបចំកម្មវិធីរបស់អ្នក',
   'Guests sharing a meal at One More Restaurant': 'ភ្ញៀវកំពុងទទួលទានអាហាររួមគ្នានៅភោជនីយដ្ឋាន វ័ន ម័រ',
-  'A celebration at One More': 'កម្មវិធីអបអរសាទរនៅ វ័ន ម័រ',
+  'A celebration at One More': 'កម្មវិធីអបអរសាទរនៅវ័នម៉រ',
   'Event catering': 'សេវាម្ហូបអាហារសម្រាប់កម្មវិធី',
   'A family activity': 'សកម្មភាពគ្រួសារ',
   'Khmer cooking experience': 'បទពិសោធន៍ធ្វើម្ហូបខ្មែរ',
-  'The One More Restaurant team': 'ក្រុមការងារភោជនីយដ្ឋាន វ័ន ម័រ',
+  'The One More Restaurant team': 'ក្រុមការងារភោជនីយដ្ឋាន វ័នម៉រ',
 };
 
 function SectionHeading({ eyebrow, title }: { eyebrow: string; title: string }) {
@@ -300,7 +306,7 @@ export default function About() {
       </section>
 
       <section className="about-promise">
-        <SectionHeading eyebrow={tr('Our Promise')} title={tr('Our Promise')} />
+        <SectionHeading eyebrow={tr('Our Commitment')} title={tr('Our Commitment')} />
         <div className="about-promise-grid">
           <article><span /><h3>{tr('Authentic Khmer Cuisine')}</h3><p>{tr("Preserving Cambodia's culinary traditions.")}</p></article>
           <article><span /><h3>{tr('Warm Hospitality')}</h3><p>{tr('Welcoming every guest with genuine care.')}</p></article>
@@ -313,7 +319,7 @@ export default function About() {
         <div className="about-people-grid">
           {people.map((person) => (
             <article key={person.title}>
-              <img src={person.image} alt={tr(person.title)} />
+              <img src={person.image} alt={tr(person.title)} className={person.imageClassName} />
               <div><h3>{tr(person.title)}</h3>{person.role && <span>{tr(person.role)}</span>}<p>{tr(person.text)}</p></div>
             </article>
           ))}
@@ -335,9 +341,16 @@ export default function About() {
         <img src={hospitalityImage} alt={tr('Guests sharing a meal at One More Restaurant')} />
         <div>
           <p className="about-eyebrow">{tr('Khmer Culture')}</p>
-          <h2>{tr('The Spirit of Khmer Hospitality')}</h2>
-          <p>{tr('In Khmer culture, dining is more than a meal—it is a sincere ritual of togetherness. We believe hospitality begins with the warmth of the host.')}</p>
-          <p>{tr('From fresh local ingredients to the careful presentation of every dish, we honor this tradition in every moment.')}</p>
+          <h2>
+            {isKhmer ? (
+              <>
+                <span className="about-spirit-title-line">ស្មារតីបដិសណ្ឋារ</span>
+                <span className="about-spirit-title-line">កិច្ចខ្មែរ</span>
+              </>
+            ) : tr('The Spirit of Khmer Hospitality')}
+          </h2>
+          <p>{tr('For us, Khmer hospitality starts at the table: a warm welcome, food made with care, and time shared without hurry.')}</p>
+          <p>{tr('We choose fresh local ingredients, cook with respect for familiar flavors, and serve each guest as if they were part of our own home.')}</p>
           <Link to="/menu" className="about-button about-button-primary">{tr('Learn More')}</Link>
         </div>
       </section>
