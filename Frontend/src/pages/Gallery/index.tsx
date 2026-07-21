@@ -4,21 +4,23 @@ import { useTranslation } from '@/hooks/useTranslation';
 
 import imgHero from '@/assets/home-v2/43310dd2158ca5c7f7d098abf280dc14124d42de.webp';
 import imgDining from '@/assets/gallery/main-hall-dining.webp';
-import imgNoodles from '@/assets/Food/Breakfast/small-kuyteav-beef.webp';
+import imgNoodles from '@/assets/gallery/small-kuyteav-beef-no-logo.webp';
 import imgWorkshop from '@/assets/home-v2/9826b8c118c911c852174f3c0d0204245fd0da48.webp';
 import imgChicken from '@/assets/gallery/kitchen-ritauls.webp';
-import imgArtisanalPlating from '@/assets/gallery/artisanal-plating.webp';
-import imgChristmasWine from '@/assets/gallery/christmas-wine-display.webp';
+import imgArtisanalPlating from '@/assets/gallery/artisanal-plating-no-logo.webp';
+import imgChristmasWine from '@/assets/gallery/christmas-wine-display-no-logo.webp';
 import imgWineToast from '@/assets/gallery/wine-toast.webp';
 import imgXmasDeer from '@/assets/gallery/xmas-deer.webp';
 import imgMissPlanetDining from '@/assets/gallery/miss-planet-dining.webp';
-import imgCateringServiceStaff from '@/assets/gallery/catering-service-staff.webp';
-import imgStaffNumansom from '@/assets/gallery/staff-with-numansom.webp';
-import imgService from '@/assets/home-v2/80bc2f874a3b8b65fc3bd247f23046db8632d909.webp';
-import imgCatering from '@/assets/home-v2/07e47044152ad38cdbb1bda5ae392fb848e3a37a.webp';
+import imgCateringServiceStaff from '@/assets/gallery/catering-service-staff-no-logo.webp';
+import imgStaffNumansom from '@/assets/gallery/staff-with-numansom-no-logo.webp';
+import imgVitalEvent from '@/assets/gallery/vital-event.webp';
+import imgOmrHospitality from '@/assets/gallery/omr-hospitality.webp';
+import imgService from '@/assets/gallery/khmer-hospitality-no-logo.webp';
+import imgCatering from '@/assets/gallery/private-gatherings-no-logo.webp';
 import imgRoom from '@/assets/home-v2/480cb1d76af2706b9692b726ad26ec2bf396f8c8.webp';
 import imgEvent from '@/assets/home-v2/e900cacb721f9c81cd07b8415a03f20f42a39856.webp';
-import imgChildren from '@/assets/gallery/little-moment.webp';
+import imgChildren from '@/assets/gallery/little-moment-no-logo.webp';
 import imgDessertCup from '@/assets/gallery/sweet-dessert-cup.webp';
 import imgGrillPlatter from '@/assets/gallery/khmer-grill-platter.webp';
 import imgCoffeeService from '@/assets/gallery/event-coffee-service.webp';
@@ -26,7 +28,7 @@ import imgExterior from '@/assets/home-v2/3ec2cb399ae1a979be0576b7024f314c939946
 
 import './index.css';
 
-const filters = ['All', 'Restaurant', 'Food', 'Experience', 'Events', 'People', 'Family', 'Design'] as const;
+const filters = ['All', 'Restaurant', 'Food', 'Experience', 'Events'] as const;
 type Filter = (typeof filters)[number];
 
 type GalleryItem = {
@@ -42,6 +44,8 @@ const galleryItems: GalleryItem[] = [
   { src: imgDining, alt: 'Guests enjoying the main dining hall', title: 'Main Hall Dining', tag: 'Restaurant', category: 'Restaurant', shape: 'portrait' },
   { src: imgNoodles, alt: 'A bowl of Khmer beef noodles', title: 'Rich of Flavors', tag: 'Food', category: 'Food', shape: 'square' },
   { src: imgWorkshop, alt: 'Traditional Khmer cooking workshop', title: 'Khmer Cooking Workshop', tag: 'Experience', category: 'Experience', shape: 'portrait' },
+  { src: imgVitalEvent, alt: 'Guests enjoying refreshing drinks at a One More Restaurant event', title: 'Event Refreshment Moment', tag: 'Experience', category: 'Experience', shape: 'square' },
+  { src: imgOmrHospitality, alt: 'One More Restaurant staff serving a guest at the table', title: 'One More Service Moment', tag: 'Experience', category: 'Experience', shape: 'square' },
   { src: imgChicken, alt: 'Khmer chicken and fragrant rice', title: 'Kitchen Rituals', tag: 'Food', category: 'Food', shape: 'portrait' },
   { src: imgGrillPlatter, alt: 'Guest presenting a generous Khmer grilled-food platter', title: 'Khmer Grill Platter', tag: 'Food', category: 'Food', shape: 'portrait' },
   { src: imgArtisanalPlating, alt: 'Artfully plated Khmer dish', title: 'Artisanal Plating', tag: 'Food', category: 'Food', shape: 'square' },
@@ -50,28 +54,65 @@ const galleryItems: GalleryItem[] = [
   { src: imgXmasDeer, alt: 'Christmas deer display with festive lights', title: 'Christmas Deer Display', tag: 'Events', category: 'Events', shape: 'portrait' },
   { src: imgMissPlanetDining, alt: 'Miss Planet International guests dining at One More Restaurant', title: 'Miss Planet International Dining', tag: 'Events', category: 'Events', shape: 'landscape' },
   { src: imgCateringServiceStaff, alt: 'One More Restaurant catering service staff', title: 'Catering Service Team', tag: 'Events', category: 'Events', shape: 'square' },
-  { src: imgStaffNumansom, alt: 'One More Restaurant staff presenting traditional Khmer cakes', title: 'Khmer Cake Traditions', tag: 'People', category: 'People', shape: 'square' },
+  { src: imgStaffNumansom, alt: 'One More Restaurant staff presenting traditional Khmer cakes', title: 'Khmer Cake Traditions', tag: 'Experience', category: 'Experience', shape: 'square' },
   { src: imgCatering, alt: 'Outdoor catered celebration', title: 'Private Gatherings', tag: 'Events', category: 'Events', shape: 'landscape' },
   { src: imgCoffeeService, alt: 'One More Restaurant staff operating a coffee station at an event', title: 'Event Coffee Service', tag: 'Events', category: 'Events', shape: 'square' },
-  { src: imgService, alt: 'Warm service in the restaurant courtyard', title: 'Khmer Hospitality', tag: 'People', category: 'People', shape: 'portrait' },
+  { src: imgService, alt: 'Warm service in the restaurant courtyard', title: 'Khmer Hospitality', tag: 'Experience', category: 'Experience', shape: 'portrait' },
   { src: imgRoom, alt: 'Private dining room set for guests', title: 'The Private Room', tag: 'Restaurant', category: 'Restaurant', shape: 'portrait' },
   { src: imgEvent, alt: 'Floral event hall prepared for a celebration', title: 'A Day To Remember', tag: 'Events', category: 'Events', shape: 'landscape' },
-  { src: imgChildren, alt: 'Children enjoying a creative activity', title: 'Little Moments', tag: 'Family', category: 'Family', shape: 'square' },
+  { src: imgChildren, alt: 'Children enjoying a creative activity', title: 'Little Moments', tag: 'Experience', category: 'Experience', shape: 'square' },
   { src: imgDessertCup, alt: 'A sweet Khmer dessert served in a One More Restaurant cup', title: 'Sweet Refreshment', tag: 'Food', category: 'Food', shape: 'square' },
   { src: imgExterior, alt: 'One More Restaurant exterior', title: 'Canopy Entrance', tag: 'Restaurant', category: 'Restaurant', shape: 'landscape' },
-  { src: imgHero, alt: 'Architectural restaurant dining room', title: 'Curves & Craft', tag: 'Design', category: 'Design', shape: 'landscape' },
+  { src: imgHero, alt: 'Architectural restaurant dining room', title: 'Curves & Craft', tag: 'Restaurant', category: 'Restaurant', shape: 'landscape' },
 ];
 
 const galleryColumnBlueprint = [
-  ['Canopy Entrance', 'Miss Planet International Dining', 'Artisanal Plating', 'Khmer Cake Traditions', 'Kitchen Rituals', 'Wine Toast', 'Little Moments'],
-  ['Main Hall Dining', 'Curves & Craft', 'Christmas Wine Display', 'Rich of Flavors', 'Private Gatherings', 'Khmer Hospitality', 'Sweet Refreshment'],
-  ['Khmer Cooking Workshop', 'Christmas Deer Display', 'Khmer Grill Platter', 'Catering Service Team', 'The Private Room', 'Event Coffee Service', 'A Day To Remember'],
+  ['Canopy Entrance', 'Khmer Cooking Workshop', 'Miss Planet International Dining', 'Artisanal Plating', 'Khmer Cake Traditions', 'Kitchen Rituals', 'Wine Toast', 'Little Moments'],
+  ['Main Hall Dining', 'One More Service Moment', 'Curves & Craft', 'Christmas Wine Display', 'Rich of Flavors', 'Private Gatherings', 'Khmer Hospitality', 'Sweet Refreshment'],
+  ['Event Refreshment Moment', 'Christmas Deer Display', 'Khmer Grill Platter', 'Catering Service Team', 'The Private Room', 'Event Coffee Service', 'A Day To Remember'],
 ];
+
+const galleryShapeWeight: Record<GalleryItem['shape'], number> = {
+  landscape: 0.72,
+  square: 1,
+  portrait: 1.22,
+};
+
+function balanceGalleryColumns<T extends Pick<GalleryItem, 'shape'>>(items: T[]) {
+  const columnCount = Math.min(3, Math.max(1, items.length));
+  const columns = Array.from({ length: columnCount }, () => [] as T[]);
+  const columnHeights = Array.from({ length: columnCount }, () => 0);
+
+  items.forEach((item) => {
+    const shortestColumnIndex = columnHeights.indexOf(Math.min(...columnHeights));
+    columns[shortestColumnIndex].push(item);
+    columnHeights[shortestColumnIndex] += galleryShapeWeight[item.shape];
+  });
+
+  return columns;
+}
 
 export default function GalleryPage() {
   const { t } = useTranslation();
   const [activeFilter, setActiveFilter] = useState<Filter>('All');
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [isFilterNavigationVisible, setIsFilterNavigationVisible] = useState(false);
+
+  useEffect(() => {
+    const updateFilterNavigation = () => {
+      const hero = document.getElementById('gallery-hero');
+      setIsFilterNavigationVisible(Boolean(hero && hero.getBoundingClientRect().bottom <= 0));
+    };
+
+    window.addEventListener('scroll', updateFilterNavigation, { passive: true });
+    window.addEventListener('resize', updateFilterNavigation);
+    updateFilterNavigation();
+
+    return () => {
+      window.removeEventListener('scroll', updateFilterNavigation);
+      window.removeEventListener('resize', updateFilterNavigation);
+    };
+  }, []);
 
   const translatedGalleryItems = useMemo(() => {
     return galleryItems.map(item => ({
@@ -87,6 +128,10 @@ export default function GalleryPage() {
   );
 
   const visibleColumns = useMemo(() => {
+    if (activeFilter !== 'All') {
+      return balanceGalleryColumns(visibleItems);
+    }
+
     const visibleTitles = new Set(visibleItems.map((item) => item.title));
     return galleryColumnBlueprint
       .map((titles) => titles
@@ -99,7 +144,7 @@ export default function GalleryPage() {
         .filter((item): item is typeof translatedGalleryItems[number] => Boolean(item))
         .filter((item) => visibleTitles.has(item.title)))
       .filter((column) => column.length > 0);
-  }, [visibleItems, translatedGalleryItems]);
+  }, [activeFilter, visibleItems, translatedGalleryItems]);
 
   const closeLightbox = () => setSelectedIndex(null);
   const showPrevious = () => setSelectedIndex((index) => index === null ? null : (index - 1 + visibleItems.length) % visibleItems.length);
@@ -137,7 +182,36 @@ export default function GalleryPage() {
       </section>
 
       <section className="gallery-content" aria-label="Restaurant gallery">
-        <div className="gallery-filter-bar" role="group" aria-label="Filter gallery by event type">
+        <div className="gallery-filter-slot">
+          <div
+            className="gallery-filter-bar"
+            role="group"
+            aria-label="Filter gallery by event type"
+          >
+            {filters.map((filter) => (
+              <button
+                type="button"
+                key={filter}
+                className={activeFilter === filter ? 'active' : ''}
+                aria-pressed={activeFilter === filter}
+                onClick={() => {
+                  setActiveFilter(filter);
+                  setSelectedIndex(null);
+                }}
+              >
+                {t(`galleryPage.filters.${filter}`, undefined, filter)}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div
+          className={`gallery-filter-bar gallery-filter-bar-navigation ${
+            isFilterNavigationVisible ? 'gallery-filter-bar-visible' : 'gallery-filter-bar-hidden'
+          }`}
+          role="group"
+          aria-label="Filter gallery by event type"
+        >
           {filters.map((filter) => (
             <button
               type="button"
