@@ -1,14 +1,19 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
-import { useTranslation } from "@/hooks/useTranslation"
 
 export interface ChefBadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   children?: React.ReactNode
 }
 
 export function ChefBadge({ className, children, ...props }: ChefBadgeProps) {
-  const { isKhmer } = useTranslation();
-  const text = isKhmer ? "ជម្រើសមេចុងភៅ ✦" : "Chef's Choice ✦";
+  const badgeContent = React.useMemo(() => {
+    if (!children) return "Chef's Choice ✦"
+    if (typeof children === "string") {
+      const trimmed = children.trim()
+      return trimmed.endsWith("✦") ? trimmed : `${trimmed} ✦`
+    }
+    return children
+  }, [children])
 
   return (
     <span
@@ -18,7 +23,7 @@ export function ChefBadge({ className, children, ...props }: ChefBadgeProps) {
       )}
       {...props}
     >
-      {text}
+      {badgeContent}
     </span>
   )
 }

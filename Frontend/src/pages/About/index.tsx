@@ -1,36 +1,43 @@
 import { useEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import {
   BellRing,
+  Check,
+  ChevronDown,
   Eye,
   KeyRound,
   PartyPopper,
+  Send,
+  Star,
   Target,
   UtensilsCrossed,
   Users,
 } from 'lucide-react';
 import { useTranslation } from '@/hooks/useTranslation';
+import { createFeedback } from '@/lib/api';
 
-import heroImage from '@/assets/home-v2/43310dd2158ca5c7f7d098abf280dc14124d42de.webp';
-import toulKorkImage from '@/assets/home-v2/3ec2cb399ae1a979be0576b7024f314c93994687.webp';
-import omr2008Image from '@/assets/OMR 2008.webp';
-import boeungKakImage from '@/assets/home-v2/9589c143859fce389be35b08b186282f736d9245.webp';
-import omrTkImage from '@/assets/compressed_OMR TK.webp';
-import omrBkImage from '@/assets/compressed_OMR Bk edited.webp';
-import presentImage from '@/assets/present.webp';
-import privateRoomImage from '@/assets/home-v2/480cb1d76af2706b9692b726ad26ec2bf396f8c8.webp';
-import celebrationImage from '@/assets/home-v2/e900cacb721f9c81cd07b8415a03f20f42a39856.webp';
-import cateringImage from '@/assets/home-v2/07e47044152ad38cdbb1bda5ae392fb848e3a37a.webp';
-import communityImage from '@/assets/home-v2/9826b8c118c911c852174f3c0d0204245fd0da48.webp';
+import heroImage from '@/assets/about/both-outlets-side-by-side.webp';
+import mobileHeroImage from '@/assets/about/about-hero-mobile.png';
+import toulKorkImage from '@/assets/home-v2/toul-kork-exterior.webp';
+import omr2008Image from '@/assets/about/restaurant-history-2008.webp';
+import boeungKakImage from '@/assets/home-v2/boeung-kak-exterior.webp';
+import omrTkImage from '@/assets/about/toul-kork-outlet.webp';
+import omrBkImage from '@/assets/about/boeung-kak-outlet.webp';
+import presentImage from '@/assets/about/restaurant-present.webp';
+import privateRoomImage from '@/assets/home-v2/private-dining-room.webp';
+import celebrationImage from '@/assets/gallery/15yearsanni.webp';
+import cateringImage from '@/assets/home-v2/round-table-private-dining.webp';
+import communityImage from '@/assets/home-v2/corporate-meeting.webp';
 import artisanalPlatingImage from '@/assets/gallery/artisanal-plating-no-logo.webp';
-import hospitalityImage from '@/assets/omr-hospitality-enhanced.webp';
-import finalCtaImage from '@/assets/home-v2/31b0910d38c033be0ce5292cf4a1d68688308c6b.webp';
-import chefTkImage from '@/assets/Chef tk.webp';
-import chefBkImage from '@/assets/chef bk.webp';
+import hospitalityImage from '@/assets/about/khmer-hospitality.webp';
+import finalCtaImage from '@/assets/about/abt.webp';
+import chefTkImage from '@/assets/about/toul-kork-chef.webp';
+import chefBkImage from '@/assets/about/boeung-kak-chef.webp';
 import chefAndStaffTkImage from '@/assets/about/chefandstaff-TK.webp';
 import chefAndStaffBkImage from '@/assets/about/chefandstaff-BK-enhanced.webp';
 import careersTeamImage from '@/assets/about/careers-team.webp';
-import linkedinLogoImage from '@/assets/linkedin logo.webp';
+import linkedinLogoImage from '@/assets/branding/linkedin-logo.webp';
 import './index.css';
 
 const timeline = [
@@ -45,6 +52,12 @@ const reasons = [
   { icon: Users, title: 'Spaces For Every Occasion', text: 'Welcoming dining rooms, private rooms, and flexible event spaces.' },
   { icon: PartyPopper, title: 'Trusted Event Destination', text: 'Experienced planning and thoughtful service for intimate or large celebrations.' },
   { icon: BellRing, title: 'Hospitality Since 2008', text: 'A dedicated team delivering warm and memorable Khmer dining experiences.' },
+];
+
+const commitments = [
+  { title: 'Authentic Khmer Cuisine', text: "Preserving Cambodia's culinary traditions." },
+  { title: 'Warm Hospitality', text: 'Welcoming every guest with genuine care.' },
+  { title: 'Memorable Experiences', text: 'Creating moments worth remembering.' },
 ];
 
 const people = [
@@ -74,7 +87,7 @@ const khmerCopy: Record<string, string> = {
   'One More Restaurant begins with a vision to preserve Khmer flavors.': 'ភោជនីយដ្ឋាន វ័ន ម័រ ចាប់ផ្តើមជាមួយចក្ខុវិស័យក្នុងការថែរក្សារសជាតិខ្មែរ។',
   'Expanding Roots': 'ពង្រីកមូលដ្ឋាន',
   'Our second home opens, bringing our signature hospitality to a vibrant neighborhood.': 'សាខាទីពីររបស់យើងបើកដំណើរការ ដោយនាំយកបដិសណ្ឋារកិច្ចដ៏ពិសេសរបស់យើងទៅកាន់សហគមន៍ដ៏រស់រវើក។',
-  'A New Chapter': 'ជំពូកថ្មី',
+  'A New Chapter': 'សាខាថ្មីបានដំណើការ',
   'Private dining and celebrations grow into an important part of the One More experience.': 'ការទទួលទានអាហារឯកជន និងការប្រារព្ធពិធី បានក្លាយជាផ្នែកសំខាន់នៃបទពិសោធន៍ វ័ន ម័រ។',
   'Today': 'បច្ចុប្បន្ន',
   'Serving Phnom Penh': 'បម្រើរាជធានីភ្នំពេញ',
@@ -145,8 +158,8 @@ const khmerCopy: Record<string, string> = {
   'View Careers': 'មើលឱកាសការងារ',
   'Connect with us on:': 'ភ្ជាប់ទំនាក់ទំនងជាមួយយើងតាមរយៈ៖',
   'Send Your CV': 'ផ្ញើប្រវត្តិរូប',
-  'Experience One More For Yourself': 'មកទទួលបទពិសោធន៍ វ័ន ម័រ ដោយខ្លួនអ្នក',
-  'Whether you are joining us for a family dinner, business meeting, or special celebration, we look forward to welcoming you.': 'មិនថាអ្នកមកទទួលទានអាហារជាមួយគ្រួសារ ប្រជុំអាជីវកម្ម ឬប្រារព្ធកម្មវិធីពិសេស យើងរង់ចាំស្វាគមន៍អ្នកជានិច្ច។',
+  'Follow us on social media': 'តាមដានយើងនៅលើបណ្តាញសង្គម',
+  'Stay connected with us': 'រក្សាការភ្ជាប់ទំនាក់ទំនងជាមួយយើង',
   'Plan Your Event': 'រៀបចំកម្មវិធីរបស់អ្នក',
   'Guests sharing a meal at One More Restaurant': 'ភ្ញៀវកំពុងទទួលទានអាហាររួមគ្នានៅភោជនីយដ្ឋាន វ័ន ម័រ',
   'A celebration at One More': 'កម្មវិធីអបអរសាទរនៅវ័នម៉រ',
@@ -154,7 +167,108 @@ const khmerCopy: Record<string, string> = {
   'A family activity': 'សកម្មភាពគ្រួសារ',
   'Khmer cooking experience': 'បទពិសោធន៍ធ្វើម្ហូបខ្មែរ',
   'The One More Restaurant team': 'ក្រុមការងារភោជនីយដ្ឋាន វ័នម៉រ',
+  'Your Feedback': 'មតិកែលម្អរបស់អ្នក',
+  'Help Us Serve You Better': 'ជួយយើងឱ្យផ្តល់ជូនសេវាកម្មឲកាន់តែប្រសើរ',
+  'Your experience matters to us. Share your thoughts and help us make every visit to One More even better.': 'បទពិសោធន៍របស់អ្នកមានសារៈសំខាន់ចំពោះយើង។ សូមចែករំលែកមតិរបស់អ្នក ដើម្បីជួយយើងធ្វើឱ្យរាល់ការមកកាន់ វ័នម៉រ កាន់តែប្រសើរ។',
+  'We read every message and value your honest feedback.': 'យើងអានរាល់សារ និងឱ្យតម្លៃចំពោះមតិយោបល់ដ៏ស្មោះត្រង់របស់អ្នក។',
+  'Your Name': 'ឈ្មោះរបស់អ្នក',
+  'Enter your name': 'បញ្ចូលឈ្មោះរបស់អ្នក',
+  'Email Address': 'អាសយដ្ឋានអ៊ីមែល',
+  'Enter your email': 'បញ្ចូលអ៊ីមែលរបស់អ្នក',
+  'Which branch did you visit?': 'តើអ្នកបានទៅសាខាណាមួយ?',
+  'Select a branch': 'ជ្រើសរើសសាខា',
+  'Toul Kork': 'ទួលគោក',
+  'Boeung Kak': 'បឹងកក់',
+  'How was your experience?': 'តើបទពិសោធន៍របស់អ្នកយ៉ាងដូចម្តេច?',
+  'Rating out of 5 stars': 'ការវាយតម្លៃក្នុងចំណោមផ្កាយ ៥',
+  'star': 'ផ្កាយ',
+  'stars': 'ផ្កាយ',
+  'Tell us about your experience': 'ប្រាប់យើងអំពីបទពិសោធន៍របស់អ្នក',
+  'What did you enjoy, and what could we improve?': 'តើអ្នកពេញចិត្តអ្វីខ្លះ ហើយតើយើងអាចកែលម្អអ្វីខ្លះ?',
+  'Sending...': 'កំពុងផ្ញើ...',
+  'Submit Feedback': 'ផ្ញើមតិកែលម្អ',
+  'Thank you! Your feedback has been sent successfully.': 'សូមអរគុណ! មតិកែលម្អរបស់អ្នកត្រូវបានផ្ញើដោយជោគជ័យ។',
+  'We could not send your feedback. Please try again.': 'យើងមិនអាចផ្ញើមតិកែលម្អរបស់អ្នកបានទេ។ សូមព្យាយាមម្តងទៀត។',
+  'Please choose a star rating before submitting.': 'សូមជ្រើសរើសចំនួនផ្កាយ មុនពេលផ្ញើ។',
+  'Please select a branch before submitting.': 'សូមជ្រើសរើសសាខា មុនពេលផ្ញើ។',
 };
+
+function CustomFeedbackBranchSelect({
+  tr,
+  hasError,
+  onSelect,
+}: {
+  tr: (key: string) => string;
+  hasError?: boolean;
+  onSelect?: () => void;
+}) {
+  const [selected, setSelected] = useState('');
+  const [isOpen, setIsOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const branches = [
+    { value: 'Toul Kork', label: tr('Toul Kork') },
+    { value: 'Boeung Kak', label: tr('Boeung Kak') },
+  ];
+
+  useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const currentOption = branches.find(opt => opt.value === selected);
+
+  return (
+    <div className="custom-event-select-container" ref={dropdownRef}>
+      <input type="hidden" name="branch" value={selected} required />
+      <button
+        type="button"
+        onClick={() => setIsOpen(!isOpen)}
+        className={`custom-event-select-trigger ${isOpen ? 'custom-event-select-trigger-open' : ''} ${
+          hasError && !selected ? '!border-red-500 !ring-1 !ring-red-500' : ''
+        }`}
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+      >
+        <span className={`custom-event-select-label ${!selected ? 'custom-event-select-label-placeholder' : ''}`}>
+          {currentOption ? currentOption.label : tr('Select a branch')}
+        </span>
+        <ChevronDown size={18} className={`custom-event-select-icon ${isOpen ? 'rotate-180' : ''}`} />
+      </button>
+
+      {isOpen && (
+        <div className="custom-event-select-dropdown" role="listbox">
+          {branches.map((b) => {
+            const isSelected = b.value === selected;
+            return (
+              <div
+                key={b.value}
+                role="option"
+                aria-selected={isSelected}
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setSelected(b.value);
+                  setIsOpen(false);
+                  if (onSelect) onSelect();
+                }}
+                className={`custom-event-select-option ${isSelected ? 'custom-event-select-option-active' : ''}`}
+              >
+                <span>{b.label}</span>
+                {isSelected && <Check size={16} className="custom-event-select-check" />}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
 
 function SectionHeading({ eyebrow, title }: { eyebrow: string; title: string }) {
   return (
@@ -234,9 +348,62 @@ const LinkedinIcon = ({ size = 16 }: { size?: number }) => (
 );
 
 export default function About() {
-  const { isKhmer } = useTranslation();
-  const tr = (text: string) => isKhmer ? (khmerCopy[text] || text) : text;
+  const { getObject, isKhmer, language } = useTranslation();
+  const translatedCopy = getObject<Record<string, string>>('aboutInline', {});
+  const tr = (text: string) => {
+    if (isKhmer) return khmerCopy[text] || text;
+    if (language === 'EN') return text;
+    return translatedCopy[text] || text;
+  };
   const pageRef = useRef<HTMLDivElement>(null);
+  const [rating, setRating] = useState(0);
+  const [hoveredRating, setHoveredRating] = useState(0);
+  const [activeCommitment, setActiveCommitment] = useState<number | null>(null);
+  const [feedbackStatus, setFeedbackStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
+  const [feedbackErrorType, setFeedbackErrorType] = useState<'none' | 'no-branch' | 'no-rating' | 'server-error'>('none');
+
+  const handleFeedbackSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+
+    const branch = String(data.get('branch') || '').trim();
+    if (!branch) {
+      setFeedbackErrorType('no-branch');
+      setFeedbackStatus('error');
+      return;
+    }
+
+    if (!rating) {
+      setFeedbackErrorType('no-rating');
+      setFeedbackStatus('error');
+      return;
+    }
+
+    setFeedbackErrorType('none');
+    setFeedbackStatus('submitting');
+    try {
+      const rawName = String(data.get('name') || '').trim();
+      const rawMessage = String(data.get('message') || '').trim();
+
+      await createFeedback({
+        name: rawName || 'Anonymous',
+        email: 'N/A',
+        branch: branch,
+        rating: rating,
+        subject: `Guest feedback - ${branch} - ${rating}/5`,
+        message: rawMessage || '(No written comment provided)',
+      });
+
+      form.reset();
+      setRating(0);
+      setHoveredRating(0);
+      setFeedbackStatus('success');
+    } catch {
+      setFeedbackErrorType('server-error');
+      setFeedbackStatus('error');
+    }
+  };
 
   useEffect(() => {
     const page = pageRef.current;
@@ -274,7 +441,14 @@ export default function About() {
 
   return (
     <div className="about-page" ref={pageRef}>
-      <section className="about-hero" style={{ backgroundImage: `url(${heroImage})` }}>
+      <section
+        id="about-hero"
+        className="about-hero"
+        style={{
+          backgroundImage: `url(${heroImage})`,
+          '--about-mobile-hero-image': `url(${mobileHeroImage})`,
+        } as CSSProperties}
+      >
         <div className="about-hero-overlay" />
         <div className="about-hero-content">
           <h1 className="page-hero-title">{tr('More Than a Restaurant')}</h1>
@@ -320,7 +494,7 @@ export default function About() {
         <SectionHeading eyebrow={tr("Guests' Choice")} title={tr('Why Guests Choose One More')} />
         <div className="about-reasons-grid">
           {reasons.map(({ icon: Icon, title, text }) => (
-            <article key={title}>
+            <article key={title} tabIndex={0}>
               <span><Icon size={21} /></span>
               <div><h3>{tr(title)}</h3><p>{tr(text)}</p></div>
             </article>
@@ -330,10 +504,24 @@ export default function About() {
 
       <section className="about-promise">
         <SectionHeading eyebrow={tr('Our Commitment')} title={tr('Our Commitment')} />
-        <div className="about-promise-grid">
-          <article><span /><h3>{tr('Authentic Khmer Cuisine')}</h3><p>{tr("Preserving Cambodia's culinary traditions.")}</p></article>
-          <article><span /><h3>{tr('Warm Hospitality')}</h3><p>{tr('Welcoming every guest with genuine care.')}</p></article>
-          <article><span /><h3>{tr('Memorable Experiences')}</h3><p>{tr('Creating moments worth remembering.')}</p></article>
+        <div className="about-promise-grid" onMouseLeave={() => setActiveCommitment(null)}>
+          {commitments.map((commitment, index) => (
+            <button
+              type="button"
+              className={`about-promise-card${activeCommitment === index ? ' is-active' : ''}`}
+              key={commitment.title}
+              aria-pressed={activeCommitment === index}
+              onClick={() => setActiveCommitment(activeCommitment === index ? null : index)}
+              onFocus={() => setActiveCommitment(index)}
+              onBlur={() => setActiveCommitment(null)}
+              onMouseEnter={() => setActiveCommitment(index)}
+            >
+              <span aria-hidden="true" />
+              <small aria-hidden="true">0{index + 1}</small>
+              <h3>{tr(commitment.title)}</h3>
+              <p>{tr(commitment.text)}</p>
+            </button>
+          ))}
         </div>
       </section>
 
@@ -414,7 +602,7 @@ export default function About() {
                 </a>
 
                 <a
-                  href="https://t.me/onemoregroupcareer"
+                  href="https://t.me/onemorerestaurant"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="about-careers-social-btn about-careers-telegram-btn"
@@ -433,13 +621,134 @@ export default function About() {
         </div>
       </section>
 
+      <section className="about-feedback" aria-labelledby="about-feedback-title">
+        <div className="about-feedback-intro">
+          <p className="about-eyebrow">{tr('Your Feedback')}</p>
+          <h2 id="about-feedback-title">{tr('Help Us Serve You Better')}</h2>
+          <p>{tr('Your experience matters to us. Share your thoughts and help us make every visit to One More even better.')}</p>
+          <div className="about-feedback-note">
+            <Star size={18} aria-hidden="true" />
+            <span>{tr('We read every message and value your honest feedback.')}</span>
+          </div>
+        </div>
+
+        <form className="about-feedback-form" onSubmit={handleFeedbackSubmit}>
+          <label>
+            <span>{tr('Your Name (Optional)')}</span>
+            <input name="name" type="text" placeholder={tr('Enter your name (optional)')} />
+          </label>
+
+          <label>
+            <span>{tr('Which branch did you visit?')} <span className="text-red-500">*</span></span>
+            <CustomFeedbackBranchSelect
+              tr={tr}
+              hasError={feedbackErrorType === 'no-branch'}
+              onSelect={() => {
+                if (feedbackErrorType === 'no-branch') setFeedbackErrorType('none');
+              }}
+            />
+          </label>
+
+          <fieldset className="about-feedback-rating">
+            <legend>{tr('How was your experience?')} <span className="text-red-500">*</span></legend>
+            <div role="radiogroup" aria-label={tr('Rating out of 5 stars')}>
+              {[1, 2, 3, 4, 5].map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  role="radio"
+                  aria-checked={rating === value}
+                  aria-label={`${value} ${value === 1 ? tr('star') : tr('stars')}`}
+                  className={value <= (hoveredRating || rating) ? 'is-active' : ''}
+                  onClick={() => {
+                    setRating(value);
+                    if (feedbackErrorType === 'no-rating') setFeedbackErrorType('none');
+                    setFeedbackStatus('idle');
+                  }}
+                  onMouseEnter={() => setHoveredRating(value)}
+                  onMouseLeave={() => setHoveredRating(0)}
+                >
+                  <Star size={28} />
+                </button>
+              ))}
+            </div>
+          </fieldset>
+
+          <label>
+            <span>{tr('Tell us about your experience (Optional)')}</span>
+            <textarea name="message" rows={5} placeholder={tr('What did you enjoy, and what could we improve? (optional)')} />
+          </label>
+
+          <button className="about-feedback-submit" type="submit" disabled={feedbackStatus === 'submitting'}>
+            <Send size={17} aria-hidden="true" />
+            {feedbackStatus === 'submitting' ? tr('Sending...') : tr('Submit Feedback')}
+          </button>
+
+          <div className="about-feedback-status" aria-live="polite">
+            {feedbackStatus === 'success' && <p className="is-success">{tr('Thank you! Your feedback has been sent successfully.')}</p>}
+            {feedbackStatus === 'error' && (
+              <p className="is-error">
+                {feedbackErrorType === 'no-branch'
+                  ? tr('Please select a branch before submitting.')
+                  : feedbackErrorType === 'no-rating'
+                  ? tr('Please choose a star rating before submitting.')
+                  : tr('We could not send your feedback. Please try again.')}
+              </p>
+            )}
+          </div>
+        </form>
+      </section>
+
       <section className="about-final-cta" style={{ backgroundImage: `url(${finalCtaImage})` }}>
         <div>
-          <h2>{tr('Experience One More For Yourself')}</h2>
-          <p>{tr('Whether you are joining us for a family dinner, business meeting, or special celebration, we look forward to welcoming you.')}</p>
-          <div>
-            <Link to="/reservations" className="about-button about-button-primary">{tr('Reserve a Table')}</Link>
-            <Link to="/events" className="about-button about-button-outline">{tr('Plan Your Event')}</Link>
+          <h2>{tr('Follow us on social media')}</h2>
+          <div className="about-final-cta-socials">
+            <a
+              href="https://www.facebook.com/onemorerestaurant"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="about-button about-button-outline"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+              </svg>
+              <span>Facebook</span>
+            </a>
+            <a
+              href="https://www.instagram.com/onemore.restaurantkh/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="about-button about-button-outline"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="16" height="16">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+              </svg>
+              <span>Instagram</span>
+            </a>
+            <a
+              href="https://t.me/onemorerestaurant"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="about-button about-button-outline"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+                <path d="M12 0C5.37 0 0 5.37 0 12s5.37 12 12 12 12-5.37 12-12S18.63 0 12 0zm5.568 8.16c-.18 1.897-.96 6.502-1.356 8.627-.168.9-.504 1.201-.816 1.23-.696.064-1.224-.46-1.896-.9-1.056-.692-1.656-1.123-2.676-1.796-1.188-.78-.42-1.209.252-1.908.18-.18 3.252-2.977 3.312-3.233.007-.033.014-.158-.06-.224-.075-.065-.185-.043-.265-.025-.113.025-1.92 1.22-5.418 3.582-.512.351-.976.526-1.392.516-.459-.01-1.343-.26-2.001-.475-.806-.263-1.446-.403-1.39-.861.029-.239.364-.484 1.003-.735 3.924-1.708 6.544-2.835 7.86-3.38 3.737-1.55 4.514-1.82 5.02-1.83.111 0 .36.026.52.158.135.11.173.26.191.436-.001.063.009.224-.009.375z" />
+              </svg>
+              <span>Telegram</span>
+            </a>
+            <a
+              href="https://www.linkedin.com/company/one-more-restaurant/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="about-button about-button-outline"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+                <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+              </svg>
+              <span>LinkedIn</span>
+            </a>
           </div>
         </div>
       </section>

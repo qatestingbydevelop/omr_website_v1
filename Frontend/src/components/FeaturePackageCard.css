@@ -8,13 +8,10 @@
   overflow: hidden;
   border: 1px solid rgba(0, 0, 0, 0.06);
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
-  transition:
-    transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1),
-    box-shadow 0.3s ease;
+  transition: box-shadow 0.3s ease;
 }
 
 .fpc-card:hover {
-  transform: translateY(-6px);
   box-shadow: 0 12px 30px rgba(33, 45, 27, 0.08);
 }
 
@@ -30,11 +27,12 @@
   object-fit: cover;
   display: block;
   border-radius: 0;
-  transition: transform 0.6s ease;
+  transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
+.fpc-image-wrap:hover .fpc-image,
 .fpc-card:hover .fpc-image {
-  transform: scale(1.05);
+  transform: scale(1.06);
 }
 
 .fpc-guest-badge {
@@ -101,7 +99,16 @@
   align-items: center;
   gap: 12px;
   margin-top: auto;
-  padding-top: 28px;
+  padding-top: 24px;
+  width: 100%;
+}
+
+.fpc-footer-book-only .fpc-book-btn {
+  flex: 0 1 calc(50% - 6px);
+}
+
+.fpc-footer-book-only {
+  justify-content: center;
 }
 
 .fpc-price small {
@@ -129,21 +136,44 @@
   color: #6d776a;
 }
 
-.fpc-detail-btn {
-  min-height: 42px;
+.fpc-detail-btn,
+.fpc-book-btn {
+  box-sizing: border-box !important;
+  min-height: 46px;
+  height: 46px;
   flex: 1;
-  padding: 0 16px;
-  border-radius: 999px;
-  border: 1px solid #c8d4c2;
-  background: #ffffff;
-  color: #212d1b !important;
+  width: 100%;
+  padding: 0 18px;
+  border-radius: 9999px;
   font-family: var(--font-sans, 'Inter', sans-serif);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 600;
   letter-spacing: 0.02em;
   white-space: nowrap;
   transition: all 0.25s ease;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-decoration: none !important;
+  text-align: center !important;
+  cursor: pointer;
+}
+
+.fpc-detail-btn a,
+.fpc-book-btn a {
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
+  width: 100%;
+  height: 100%;
+  text-decoration: none;
+  color: inherit;
+}
+
+.fpc-detail-btn {
+  border: 1px solid #c8d4c2;
+  background: #ffffff;
+  color: #212d1b !important;
 }
 
 .fpc-detail-btn:hover {
@@ -153,20 +183,9 @@
 }
 
 .fpc-book-btn {
-  min-height: 42px;
-  flex: 1;
-  padding: 0 16px;
-  border-radius: 999px;
   border: 1px solid #6b9158;
   background: #6b9158 !important;
   color: #ffffff !important;
-  font-family: var(--font-sans, 'Inter', sans-serif);
-  font-size: 0.8125rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  transition: all 0.25s ease;
-  justify-content: center;
 }
 
 .fpc-book-btn:hover {
@@ -176,7 +195,7 @@
   box-shadow: 0 4px 14px rgba(107, 145, 88, 0.25);
 }
 
-@media (max-width: 720px) {
+@media (max-width: 768px) {
   .fpc-image-wrap {
     height: 240px;
   }
@@ -196,10 +215,22 @@
   .fpc-footer {
     flex-direction: column;
     align-items: stretch;
+    gap: 10px;
+    padding-top: 20px;
+    width: 100%;
   }
 
+  .fpc-detail-btn,
   .fpc-book-btn {
-    width: 100%;
-    min-height: 44px;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 48px !important;
+    height: 48px !important;
+    font-size: 0.9375rem !important;
+    border-radius: 9999px !important;
+  }
+
+  .fpc-footer-book-only .fpc-book-btn {
+    flex-basis: auto;
   }
 }

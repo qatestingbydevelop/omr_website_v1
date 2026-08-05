@@ -36,28 +36,29 @@ import { imageMap } from '@/pages/Home/homeAssets';
 import './ToulKork.css';
 
 // Asset imports matching homeAssets
-import imgBranchToulKork from '@/assets/home-v2/3ec2cb399ae1a979be0576b7024f314c93994687.webp'; // Toul Kork Building
-import imgHeritageMain from '@/assets/home-v2/43310dd2158ca5c7f7d098abf280dc14124d42de.webp'; // Curved wood interior (main left)
-import imgHeritageTopLeft from '@/assets/toul-kork-room-no-logo.webp'; // Nighttime Toul Kork room image (top-left)
-import imgNeangTeav from '@/assets/neang teav.png'; // Neang Tev room
-import imgOrnTitTom from '@/assets/orn tit tom.png'; // Orn Tit Tom room
-import imgHeritageTopRight from '@/assets/moments.jpg'; // Outdoor deck with balloons (top-right)
-import imgHeritageBottom from '@/assets/tk yellow.jpg'; // Outdoor canopy with yellow lights (bottom)
-import imgVipTk from '@/assets/vip tk.png'; // VIP Room image
-import imgSpace2 from '@/assets/home-v2/31b0910d38c033be0ce5292cf4a1d68688308c6b.webp'; // Event hall (used in private rooms)
-import imgGallery1 from '@/assets/neang teav.png'; // Neang Tev room
-import imgGallery2 from '@/assets/home-v2/07e47044152ad38cdbb1bda5ae392fb848e3a37a.webp'; // Round tables private dining
-import imgGallery3 from '@/assets/moments.jpg'; // Event hall with balloons
-import imgFamilyPkg from '@/assets/Family_compressed.jpg'; // Family celebration image
-import imgGallery6 from '@/assets/home-v2/9826b8c118c911c852174f3c0d0204245fd0da48.webp'; // Corporate meeting
+import imgBranchToulKork from '@/assets/home-v2/toul-kork-exterior.webp'; // Toul Kork Building
+import imgHeritageMain from '@/assets/home-v2/curved-wood-interior.webp'; // Curved wood interior (main left)
+import imgHeritageTopLeft from '@/assets/branches/toul-kork/private-room.webp'; // Nighttime Toul Kork room image (top-left)
+import imgNeangTeav from '@/assets/branches/shared/private-room-neang-teav.webp'; // Neang Tev room
+import imgOrnTitTom from '@/assets/branches/shared/private-room-orn-tit-tom.webp'; // Orn Tit Tom room
+import imgHeritageTopRight from '@/assets/branches/shared/special-moments.webp'; // Outdoor deck with balloons (top-right)
+import imgHeritageBottom from '@/assets/branches/toul-kork/yellow-event-room.jpg'; // Outdoor canopy with yellow lights (bottom)
+import imgVipTk from '@/assets/branches/toul-kork/vip-room.webp'; // VIP Room image
+import imgSpace2 from '@/assets/home-v2/event-hall.webp'; // Event hall (used in private rooms)
+import imgGallery1 from '@/assets/branches/shared/private-room-neang-teav.webp'; // Neang Tev room
+import imgGallery2 from '@/assets/home-v2/round-table-private-dining.webp'; // Round tables private dining
+import imgGallery3 from '@/assets/branches/shared/special-moments.webp'; // Event hall with balloons
+import imgEngagement from '@/assets/events/red-engagement-clean.webp'; // Red Engagement event image
+import imgFamilyPkg from '@/assets/branches/shared/family-dining.jpg'; // Family celebration image
+import imgGallery6 from '@/assets/home-v2/corporate-meeting.webp'; // Corporate meeting
 
 // Dish assets
-import imgDish1 from '@/assets/home-v2/36191a3943135f3542a0fe8b80adee304f122115.webp';
-import imgDish2 from '@/assets/Food/Lunch and Dinner/compressed_ហហ្មុក.webp';
-import imgDish3 from '@/assets/home-v2/7ce88d9bf1af040daf36af037fc63627a61522c9.webp';
+import imgDish1 from '@/assets/home-v2/signature-dish-one.webp';
+import imgDish2 from '@/assets/Food/Lunch and Dinner/lunch-and-dinner-fish-amok-coconut-005.webp';
+import imgDish3 from '@/assets/Food/Lunch and Dinner/lunch-and-dinner-grilled-chicken-siemreap-007.webp';
 
 // Map asset
-import locationImg from '@/assets/Location Tk.webp';
+import locationImg from '@/assets/branches/toul-kork/location-map.webp';
 
 export default function ToulKork() {
   const navigate = useNavigate();
@@ -77,7 +78,7 @@ export default function ToulKork() {
         }));
         setTestimonials(items);
       })
-      .catch((err) => console.error(err));
+      .catch(() => {});
   }, [isKhmer]);
 
   useEffect(() => {
@@ -224,12 +225,10 @@ export default function ToulKork() {
           <div className="tk-room-card">
             <div className="tk-room-img-wrapper">
               <img src={imgNeangTeav} alt="Neang Tev Private Room" className="tk-room-img-reveal-left" />
-              <div className="tk-room-badge">{t('branchDetails.rooms.guestBadge')}</div>
             </div>
             <div className="tk-room-body">
               <h3 className="tk-room-name">{isKhmer ? "នាងទាវ" : "Neang Tev"}</h3>
               <ul className="tk-room-highlights">
-                <li><Check size={14} className="text-olive" /> {t('branchDetails.rooms.highlights.av')}</li>
                 <li><Check size={14} className="text-olive" /> {t('branchDetails.rooms.highlights.butler')}</li>
                 <li><Check size={14} className="text-olive" /> {t('branchDetails.rooms.highlights.views')}</li>
               </ul>
@@ -243,12 +242,10 @@ export default function ToulKork() {
           <div className="tk-room-card">
             <div className="tk-room-img-wrapper">
               <img src={imgOrnTitTom} alt="Orn Tit Tom Private Room" className="tk-room-img-reveal-right" />
-              <div className="tk-room-badge">{t('branchDetails.rooms.guestBadge')}</div>
             </div>
             <div className="tk-room-body">
               <h3 className="tk-room-name">{isKhmer ? "អន្ទិតទុំ" : "Orn Tit Tom"}</h3>
               <ul className="tk-room-highlights">
-                <li><Check size={14} className="text-olive" /> {t('branchDetails.rooms.highlights.av')}</li>
                 <li><Check size={14} className="text-olive" /> {t('branchDetails.rooms.highlights.butler')}</li>
                 <li><Check size={14} className="text-olive" /> {t('branchDetails.rooms.highlights.views')}</li>
               </ul>
@@ -262,12 +259,10 @@ export default function ToulKork() {
           <div className="tk-room-card">
             <div className="tk-room-img-wrapper">
               <img src={imgVipTk} alt="VIP Room" />
-              <div className="tk-room-badge">{t('branchDetails.rooms.guestBadge')}</div>
             </div>
             <div className="tk-room-body">
               <h3 className="tk-room-name">{isKhmer ? "បន្ទប់ VIP" : "VIP Room"}</h3>
               <ul className="tk-room-highlights">
-                <li><Check size={14} className="text-olive" /> {t('branchDetails.rooms.highlights.av')}</li>
                 <li><Check size={14} className="text-olive" /> {t('branchDetails.rooms.highlights.butler')}</li>
                 <li><Check size={14} className="text-olive" /> {t('branchDetails.rooms.highlights.views')}</li>
               </ul>
@@ -288,11 +283,9 @@ export default function ToulKork() {
         
         <div className="tk-menu-grid">
           <DishCard
-            name={isKhmer ? "មីឆា One More" : "Onemore Fried Noodle"}
-            category={isKhmer ? "ការណែនាំ" : "Recommendation"}
-            description={isKhmer 
-              ? "សាច់មាន់អាំងពណ៌មាស បម្រើលើមីឆាជាមួយសណ្ដែកបណ្ដុះ គូឆាយ និងគ្រឿងផ្សំប្រចាំហាងដ៏ឈ្ងុយឆ្ងាញ់។"
-              : "Golden grilled chicken served over wok-fried noodles with crisp bean sprouts, chives, and savory house seasoning."}
+            name={t('branchDetails.chefRecs.items.friedNoodle.name')}
+            category={t('branchDetails.chefRecs.recommendation')}
+            description={t('branchDetails.chefRecs.items.friedNoodle.desc')}
             image={imgDish1}
             price="USD 6.50"
             priceSuffix=""
@@ -301,11 +294,9 @@ export default function ToulKork() {
           />
 
           <DishCard
-            name={isKhmer ? "អាម៉ុកត្រីក្នុងដូងខ្ចី" : "Fish Amok in Young Coconut"}
-            category={isKhmer ? "ការណែនាំ" : "Recommendation"}
-            description={isKhmer
-              ? "ត្រីទន់ចំហុយជាមួយខ្ទិះដូង គ្រឿងខ្មែរ និងស្លឹកក្រូចសើច បម្រើក្នុងផ្លែដូងខ្ចី។"
-              : "Tender fish steamed with coconut cream, Khmer kroeung, and kaffir lime, served in a fresh young coconut."}
+            name={t('branchDetails.chefRecs.items.fishAmok.name')}
+            category={t('branchDetails.chefRecs.recommendation')}
+            description={t('branchDetails.chefRecs.items.fishAmok.desc')}
             image={imgDish2}
             price="USD 9.90"
             priceSuffix=""
@@ -314,13 +305,11 @@ export default function ToulKork() {
           />
 
           <DishCard
-            name={isKhmer ? "លៀសឆាម្រះព្រៅទឹកអំពិលទុំ" : "Stir-Fried Cockle, Hot Basil in Tamarind Sauce"}
-            category={isKhmer ? "ការណែនាំ" : "Recommendation"}
-            description={isKhmer
-              ? "លៀសស្រស់ឆាជាមួយទឹកអំពិលទុំ ជី និងម្ទេសស្រាលៗ មានរសជាតិជូរផ្អែមឈ្ងុយឆ្ងាញ់។"
-              : "Fresh cockles stir-fried with tamarind sauce, aromatic herbs, and a gentle chili kick."}
+            name={t('branchDetails.chefRecs.items.grilledChicken.name')}
+            category={t('branchDetails.chefRecs.recommendation')}
+            description={t('branchDetails.chefRecs.items.grilledChicken.desc')}
             image={imgDish3}
-            price="USD 8.90"
+            price="USD 25.00"
             priceSuffix=""
             showAction={false}
             index={2}
@@ -349,15 +338,15 @@ export default function ToulKork() {
             title={t('branchDetails.events.items.birthday.title')}
             description={t('branchDetails.events.items.birthday.desc')}
             buttonLabel={t('branchDetails.events.planCta')}
-            buttonHref="/reservations?branch=toul-kork"
+            buttonHref="/events#inquiry"
           />
           <SharpImageCard
-            image={imgGallery3}
+            image={imgEngagement}
             alt={t('branchDetails.events.items.engagement.title')}
             title={t('branchDetails.events.items.engagement.title')}
             description={t('branchDetails.events.items.engagement.desc')}
             buttonLabel={t('branchDetails.events.planCta')}
-            buttonHref="/reservations?branch=toul-kork"
+            buttonHref="/events#inquiry"
           />
           <SharpImageCard
             image={imgFamilyPkg}
@@ -365,7 +354,7 @@ export default function ToulKork() {
             title={t('branchDetails.events.items.family.title')}
             description={t('branchDetails.events.items.family.desc')}
             buttonLabel={t('branchDetails.events.planCta')}
-            buttonHref="/reservations"
+            buttonHref="/events#inquiry"
           />
           <SharpImageCard
             image={imgGallery2}
@@ -373,7 +362,7 @@ export default function ToulKork() {
             title={t('branchDetails.events.items.corporate.title')}
             description={t('branchDetails.events.items.corporate.desc')}
             buttonLabel={t('branchDetails.events.planCta')}
-            buttonHref="/reservations"
+            buttonHref="/events#inquiry"
           />
         </div>
       </section>

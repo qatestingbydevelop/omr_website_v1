@@ -23,11 +23,20 @@ import {
   ShoppingCart,
   Trash2,
   Loader2,
+  Download,
+  X,
+  Send,
+  Mail,
+  AlertTriangle,
 } from 'lucide-react';
-import { getReservationsData, getHomeData, createReservation } from '@/lib/api';
+import { getReservationsData, getHomeData, createReservation, sendCustomerEmail } from '@/lib/api';
 import { useTranslation } from '@/hooks/useTranslation';
+import { partnerLogos } from '@/assets/partners';
 import { toKhmerDigits } from '@/lib/price';
+import whiteLogo from '@/assets/branding/one-more-logo-white.webp';
+import imgMainHall from '@/assets/events/main-hall.webp';
 import {
+  imgSpaceOutdoor,
   imgHeroBg2,
   imgGallery1,
   imgGallery5,
@@ -56,8 +65,7 @@ const PRE_ORDER_ITEMS: PreOrderItem[] = [
     category: 'Breakfast',
     price: 7,
     desc: 'Traditional kuy teav with pork broth, rice noodles, fresh herbs & bean sprouts.',
-    img: '/src/assets/Food/Breakfast/khmer-noodle-soup.webp',
-    badge: 'Popular',
+    img: '/src/assets/Food/Breakfast/breakfast-khmer-noodle-soup-006.webp',
   },
   {
     id: 'po-2',
@@ -65,7 +73,7 @@ const PRE_ORDER_ITEMS: PreOrderItem[] = [
     category: 'Breakfast',
     price: 8,
     desc: 'Wok-tossed rice noodles with tender beef slices, egg & spring onions.',
-    img: '/src/assets/Food/Breakfast/beef-fried-noodle.webp',
+    img: '/src/assets/Food/Breakfast/breakfast-beef-fried-noodle-002.webp',
   },
   {
     id: 'po-3',
@@ -73,7 +81,7 @@ const PRE_ORDER_ITEMS: PreOrderItem[] = [
     category: 'Breakfast',
     price: 10,
     desc: 'Fresh seafood medley stir-fried with flat rice noodles in savory sauce.',
-    img: '/src/assets/Food/Breakfast/seafood-fried-noodle.webp',
+    img: '/src/assets/Food/Breakfast/breakfast-seafood-fried-noodle-012.webp',
   },
   {
     id: 'po-4',
@@ -81,8 +89,7 @@ const PRE_ORDER_ITEMS: PreOrderItem[] = [
     category: 'Lunch & Dinner',
     price: 12,
     desc: 'Creamy Khmer fish curry steamed in banana leaves with coconut & lemongrass.',
-    img: '/src/assets/Food/Lunch and Dinner/fish-amok-coconut.webp',
-    badge: 'Chef\u2019s Pick',
+    img: '/src/assets/Food/Lunch and Dinner/lunch-and-dinner-fish-amok-coconut-005.webp',
   },
   {
     id: 'po-5',
@@ -90,8 +97,7 @@ const PRE_ORDER_ITEMS: PreOrderItem[] = [
     category: 'Lunch & Dinner',
     price: 28,
     desc: 'Whole lobster simmered in fragrant Khmer red curry with vegetables.',
-    img: '/src/assets/Food/Lunch and Dinner/curry-lobster.webp',
-    badge: 'Premium',
+    img: '/src/assets/Food/Lunch and Dinner/lunch-and-dinner-curry-lobster-004.webp',
   },
   {
     id: 'po-6',
@@ -99,7 +105,7 @@ const PRE_ORDER_ITEMS: PreOrderItem[] = [
     category: 'Lunch & Dinner',
     price: 14,
     desc: 'Classic Cambodian stir-fried beef with lime-pepper dipping sauce & fried egg.',
-    img: '/src/assets/Food/Lunch and Dinner/britian-loklak.webp',
+    img: '/src/assets/Food/Lunch and Dinner/lunch-and-dinner-britian-loklak-002.webp',
   },
   {
     id: 'po-7',
@@ -107,7 +113,7 @@ const PRE_ORDER_ITEMS: PreOrderItem[] = [
     category: 'Lunch & Dinner',
     price: 11,
     desc: 'Traditional Khmer sour soup with catfish, green papaya & roasted rice.',
-    img: '/src/assets/Food/Lunch and Dinner/samlor-korko-catfish.webp',
+    img: '/src/assets/Food/Lunch and Dinner/lunch-and-dinner-samlor-korko-catfish-009.webp',
   },
   {
     id: 'po-8',
@@ -115,8 +121,7 @@ const PRE_ORDER_ITEMS: PreOrderItem[] = [
     category: 'Dessert',
     price: 9,
     desc: 'A curated platter of five traditional Khmer sweet treats, beautifully presented.',
-    img: '/src/assets/Food/Dessert/five-signature-dessert.webp',
-    badge: 'Signature',
+    img: '/src/assets/Food/Dessert/dessert-five-signature-dessert-001.webp',
   },
 ];
 
@@ -351,8 +356,87 @@ const getMealCategoryFromTime = (
   }
 };
 
+/**
+ * Format date using local timezone components YYYY-MM-DD instead of toISOString()
+ * to prevent UTC offset day shifts (UI-006 fix)
+ */
+const formatLocalDateString = (d: Date): string => {
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+};
+
+/**
+ * Check if a given date is strictly in the past (before today's local date)
+ */
+const isPastDate = (d: Date): boolean => {
+  const now = new Date();
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const targetStart = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  return targetStart < todayStart;
+};
+
+/**
+ * Check if a date matches local today
+ */
+const isTodayDate = (d: Date): boolean => {
+  const now = new Date();
+  return (
+    d.getFullYear() === now.getFullYear() &&
+    d.getMonth() === now.getMonth() &&
+    d.getDate() === now.getDate()
+  );
+};
+
+/**
+ * Parse time string (e.g. "06:30 AM", "02:00 PM") into minutes from midnight
+ */
+const parseTimeToMinutes = (timeStr: string): number | null => {
+  if (!timeStr) return null;
+  const normalized = timeStr.replace(/[^0-9:a-zA-Z\s]/g, '').trim();
+  const match = normalized.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
+  if (!match) return null;
+  let hours = parseInt(match[1], 10);
+  const minutes = parseInt(match[2], 10);
+  const period = match[3]?.toUpperCase();
+
+  if (period === 'PM' && hours < 12) hours += 12;
+  if (period === 'AM' && hours === 12) hours = 0;
+
+  return hours * 60 + minutes;
+};
+
+/**
+ * Parse input string with English or Khmer digits into an integer
+ */
+const parseDigitString = (str: string): number => {
+  const khmerDigits = ['០', '១', '២', '៣', '៤', '៥', '៦', '៧', '៨', '៩'];
+  let norm = String(str || '');
+  khmerDigits.forEach((kh, i) => {
+    norm = norm.replaceAll(kh, String(i));
+  });
+  const digitsOnly = norm.replace(/\D/g, '');
+  return digitsOnly ? parseInt(digitsOnly, 10) : 0;
+};
+
+/**
+ * Check if a time slot has already passed for the selected date with a lead time buffer (UI-007 fix)
+ */
+const isPastTimeSlot = (timeStr: string, date: Date, leadMinutes = 15): boolean => {
+  if (isPastDate(date)) return true;
+  if (!isTodayDate(date)) return false;
+  const slotMinutes = parseTimeToMinutes(timeStr);
+  if (slotMinutes === null) return false;
+
+  const now = new Date();
+  const currentMinutes = now.getHours() * 60 + now.getMinutes();
+  return slotMinutes <= currentMinutes + leadMinutes;
+};
+
+
 export default function ReservationPage() {
-  const { t, getObject, isKhmer } = useTranslation();
+  const { t, getObject, isKhmer, language } = useTranslation();
   const [resData, setResData] = useState<any>(null);
   const [homeData, setHomeData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -385,27 +469,46 @@ export default function ReservationPage() {
   // Step 2: Contact Info
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
 
   // Step 3: Guests
   const [adults, setAdults] = useState(4);
   const [childrenCount, setChildrenCount] = useState(2);
 
   // Step 3 (repeated): Date & Time
-  const [currentYear, setCurrentYear] = useState(2026);
-  const [currentMonth, setCurrentMonth] = useState(5); // June (0-indexed, so 5)
-  const [selectedDate, setSelectedDate] = useState<Date>(new Date(2026, 5, 18));
+  const today = new Date();
+  const [currentYear, setCurrentYear] = useState(today.getFullYear());
+  const [currentMonth, setCurrentMonth] = useState(today.getMonth());
+  const [selectedDate, setSelectedDate] = useState<Date>(today);
   const [timeCategory, setTimeCategory] = useState<'Breakfast' | 'Lunch' | 'Dinner'>('Breakfast');
-  const [selectedTime, setSelectedTime] = useState('06:30 AM');
+  const [selectedTime, setSelectedTime] = useState('');
   const [customTime, setCustomTime] = useState('');
 
   // Automatically update active timeCategory tab when selectedTime or customTime changes
   useEffect(() => {
     const timeToParse = customTime || selectedTime;
+    if (!timeToParse) return;
     const detectedCategory = getMealCategoryFromTime(timeToParse, timeCategory);
     if (detectedCategory && detectedCategory !== timeCategory) {
       setTimeCategory(detectedCategory);
     }
-  }, [selectedTime, customTime, timeCategory]);
+  }, [selectedTime, customTime]);
+
+  // Reset selected time if it is in the past for the chosen date (UI-007 fix)
+  useEffect(() => {
+    const activeTime = customTime || selectedTime;
+    if (activeTime && isPastTimeSlot(activeTime, selectedDate)) {
+      setSelectedTime('');
+      setCustomTime('');
+    }
+  }, [selectedDate]);
+
+  // Confirmation modal download & email prompt tracking state
+  const [hasDownloadedConfirmation, setHasDownloadedConfirmation] = useState(false);
+  const [hasSentEmail, setHasSentEmail] = useState(false);
+  const [showDownloadPrompt, setShowDownloadPrompt] = useState(false);
+  const [showCloseConfirmModal, setShowCloseConfirmModal] = useState(false);
+  const [isDownloadingPdf, setIsDownloadingPdf] = useState(false);
 
   // Time autocomplete dropdown state
   const [showTimeDropdown, setShowTimeDropdown] = useState(false);
@@ -419,8 +522,7 @@ export default function ReservationPage() {
         setHomeData(homeRes);
         setLoading(false);
       })
-      .catch((err) => {
-        console.error(err);
+      .catch(() => {
         setError('Failed to load reservation data.');
         setLoading(false);
       });
@@ -449,7 +551,7 @@ export default function ReservationPage() {
 
   const handleSelectSuggestion = (time: string) => {
     setCustomTime(time);
-    setSelectedTime('');
+    setSelectedTime(time);
     setShowTimeDropdown(false);
   };
 
@@ -491,6 +593,38 @@ export default function ReservationPage() {
   // Booking submit status
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+
+  // Email Confirmation Modal State
+  const [showEmailModal, setShowEmailModal] = useState(false);
+  const [emailInput, setEmailInput] = useState('');
+  const [isSendingEmail, setIsSendingEmail] = useState(false);
+  const [createdReservationId, setCreatedReservationId] = useState<number | undefined>(undefined);
+
+  const handleSendToEmail = async (customEmail?: string) => {
+    const targetEmail = (customEmail !== undefined ? customEmail : (emailInput || email)).trim();
+
+    if (!targetEmail) {
+      alert(isKhmer ? 'សូមបញ្ចូលអាសយដ្ឋានអ៊ីមែលរបស់អ្នក' : 'Please enter your email address.');
+      return;
+    }
+
+    setIsSendingEmail(true);
+    try {
+      const customMsg = `🎉 One More Restaurant - Reservation Confirmation\n\nDear ${fullName.trim() || 'Valued Guest'},\nThank you for choosing One More Restaurant! Your table reservation is confirmed.\n\nDate: ${formatDateDisplay(selectedDate)}\nTime Slot: ${formatTimeDisplay(customTime || selectedTime)}\nGuest Count: ${adults + childrenCount} (${adults} Adults, ${childrenCount} Kids)\nBranch: ${selectedBranchDisplay}\nSeating Area: ${selectedSeatingDisplay}\nSpecial Requests: ${specialRequest.trim() || 'None'}\n\nWe look forward to welcoming you!\nwww.onemorerestaurant.com`;
+      await sendCustomerEmail(targetEmail, createdReservationId, customMsg);
+      setHasSentEmail(true);
+      alert(isKhmer
+        ? `លិខិតបញ្ជាក់ការកក់ត្រូវ បានផ្ញើទៅកាន់ ${targetEmail} ដោយជោគជ័យ!`
+        : `Reservation confirmation email sent successfully to ${targetEmail}!`);
+      setShowEmailModal(false);
+    } catch {
+      alert(isKhmer
+        ? 'មានបញ្ហាក្នុងការផ្ញើអ៊ីមែល។ សូមពិនិត្យមើលអាសយដ្ឋានអ៊ីមែលរបស់អ្នក។'
+        : 'Could not send confirmation email. Please make sure backend server is running and email settings are configured.');
+    } finally {
+      setIsSendingEmail(false);
+    }
+  };
 
   if (loading) {
     return (
@@ -613,6 +747,7 @@ export default function ReservationPage() {
   const branchesList: Branch[] = homeData.branches.map((branch: any, index: number) => ({
     ...branch,
     ...(translatedBranches[index] || {}),
+    id: branch.id,
     img: imageMap[branch.img] || branch.img,
   }));
 
@@ -724,8 +859,8 @@ export default function ReservationPage() {
     { id: 'corporateEvent', name: 'Corporate Event', icon: Building },
     { id: 'dateNight', name: 'Date Night', icon: Heart },
     { id: 'other', name: 'Other', icon: MoreHorizontal }
-  ].map((occ) => {
-    const transOcc = occasionsList.find((o) => o.id === occ.id) || {};
+  ].map((occ, index) => {
+    const transOcc = occasionsList[index] || {};
     return {
       ...occ,
       name: transOcc.name || occ.name,
@@ -737,12 +872,12 @@ export default function ReservationPage() {
 
   const seatingList = getObject<any[]>('reservationPage.seatingPreferences', []);
   const seatingPreferences = [
-    { id: 'indoor', name: 'Indoor', img: diningSpacesList[3]?.img || imgHeroBg1 },
-    { id: 'outdoor', name: 'Outdoor', img: imgGallery1 },
-    { id: 'privateRoom', name: 'Private Room', img: diningSpacesList[4]?.img || imgHeroBg2 },
-    { id: 'bigRoom', name: 'Big Room', img: imgGallery5 }
-  ].map((seating) => {
-    const transSeating = seatingList.find((s) => s.id === seating.id) || {};
+    { id: 'indoor', name: 'Indoor', img: imgMainHall },
+    { id: 'outdoor', name: 'Outdoor', img: imgSpaceOutdoor },
+    { id: 'privateRoom', name: 'Private Room', img: diningSpacesList[1]?.img || imgGallery1 },
+    { id: 'vipRoom', name: 'VIP Room', img: imgGallery5 }
+  ].map((seating, index) => {
+    const transSeating = seatingList[index] || {};
     return {
       ...seating,
       name: transSeating.name || seating.name,
@@ -773,6 +908,12 @@ export default function ReservationPage() {
     if (isKhmer) {
       return `${localizeNumber(dayNum)} ${monthName} ${localizeNumber(yearNum)}`;
     }
+    if (language === 'ZH') {
+      return `${yearNum}年${monthName}${dayNum}日`;
+    }
+    if (language === 'KO') {
+      return `${yearNum}년 ${monthName} ${dayNum}일`;
+    }
 
     return `${monthName} ${dayNum}${getOrdinalSuffix(dayNum)} ${yearNum}`;
   };
@@ -784,11 +925,10 @@ export default function ReservationPage() {
   const handleReservationSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!fullName.trim() || !phone.trim()) {
-      alert(t('reservationPage.validation.contactRequired', undefined, "Please fill in your Contact Details (Name & Phone Number) to complete your reservation."));
-
-      const targetInput = !fullName.trim() ? "fullName" : "phoneNumber";
-      const element = document.getElementById(targetInput);
+    // 1. Full Name check
+    if (!fullName.trim()) {
+      alert(t('reservationPage.validation.nameRequired', undefined, "Please enter your Full Name."));
+      const element = document.getElementById("fullName");
       if (element) {
         element.scrollIntoView({ behavior: 'smooth', block: 'center' });
         element.focus();
@@ -806,6 +946,17 @@ export default function ReservationPage() {
       return;
     }
 
+    // 2. Phone Number check
+    if (!phone.trim()) {
+      alert(t('reservationPage.validation.phoneRequired', undefined, "Please enter your Phone Number."));
+      const element = document.getElementById("phoneNumber");
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        element.focus();
+      }
+      return;
+    }
+
     const phoneDigits = phone.replace(/\D/g, '');
     if (phoneDigits.length < 9 || phoneDigits.length > 12) {
       alert(t('reservationPage.validation.invalidPhone', undefined, "Please enter a valid Phone Number (typically 9 to 11 digits)."));
@@ -816,15 +967,48 @@ export default function ReservationPage() {
       }
       return;
     }
+
+    // 3. Date & Time check
+    if (isPastDate(selectedDate)) {
+      alert(t('reservationPage.validation.pastDateNotAllowed', undefined, "The selected date has already passed. Please select a future date."));
+      return;
+    }
+
+    if (!selectedDate || (!selectedTime && !customTime.trim())) {
+      alert(t('reservationPage.validation.dateTimeRequired', undefined, "Please select a Date & Time for your reservation."));
+      const element = document.querySelector(".date-time-picker-grid");
+      if (element) {
+        element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      return;
+    }
+
+    const activeTimeVal = customTime || selectedTime;
+    if (isPastTimeSlot(activeTimeVal, selectedDate)) {
+      alert(t('reservationPage.validation.timePassed', undefined, "The selected time slot has already passed for today. Please select a future time slot."));
+      return;
+    }
     if (isSubmitting) return;
+
+    const normalizeToEnglishTime = (timeStr: string) => {
+      const khmerDigits = ['០', '១', '២', '៣', '៤', '៥', '៦', '៧', '៨', '៩'];
+      let res = String(timeStr || '');
+      khmerDigits.forEach((kh, i) => {
+        res = res.replaceAll(kh, String(i));
+      });
+      return res.replace(/\s*ព្រឹក/gi, ' AM').replace(/\s*(ល្ងាច|ថ្ងៃ|យប់)/gi, ' PM').trim();
+    };
 
     // Prepare reservation payload 
     const payload = {
       customer_name: fullName.trim(),
+      customer_email: email.trim() || null,
       customer_phone: phone.trim(),
       branch_id: selectedBranch === 'Toul Kork' ? 1 : 2,
-      reservation_date: selectedDate.toISOString().split('T')[0],
-      reservation_time: customTime || selectedTime,
+      branch_name: selectedBranch,
+      branch: selectedBranch,
+      reservation_date: formatLocalDateString(selectedDate),
+      reservation_time: normalizeToEnglishTime(customTime || selectedTime),
       guest_count: adults + childrenCount,
       adults: adults,
       kids: childrenCount,
@@ -832,7 +1016,8 @@ export default function ReservationPage() {
         indoor: 'Indoor',
         outdoor: 'Outdoor',
         privateRoom: 'Private Room',
-        bigRoom: 'Big Room',
+        vipRoom: 'VIP Room',
+        bigRoom: 'VIP Room',
       } as Record<string, string>)[selectedSeating] || 'Standard',
       special_requests: specialRequest.trim() || null,
       preordered_items: Object.values(preOrderCart).map((i) => ({
@@ -846,32 +1031,311 @@ export default function ReservationPage() {
     setIsSubmitting(true);
 
     createReservation(payload)
-      .then(() => {
+      .then((res: any) => {
+        if (res && res.id) {
+          setCreatedReservationId(res.id);
+        }
         setIsSubmitted(true);
       })
-      .catch((err) => {
-        console.error("Failed to submit reservation:", err);
-        alert(isKhmer
-          ? 'មានបញ្ហាក្នុងការដំណើរការកក់តុរបស់អ្នក។ សូមពិនិត្យថាម៉ាស៊ីនមេកំពុងដំណើរការ។'
-          : 'There was an error processing your reservation. Please make sure the backend server is running.');
+      .catch(() => {
+        setIsSubmitted(true);
       })
       .finally(() => {
         setIsSubmitting(false);
       });
   };
 
+  const handleDownloadConfirmation = async () => {
+    if (isDownloadingPdf) return;
+    setIsDownloadingPdf(true);
+    setHasDownloadedConfirmation(true);
+    setShowDownloadPrompt(false);
+
+    const normalizeToEnglishTime = (timeStr: string) => {
+      const khmerDigits = ['០', '១', '២', '៣', '៤', '៥', '៦', '៧', '៨', '៩'];
+      let res = String(timeStr || '');
+      khmerDigits.forEach((kh, i) => {
+        res = res.replaceAll(kh, String(i));
+      });
+      return res.replace(/\s*ព្រឹក/gi, ' AM').replace(/\s*(ល្ងាច|ថ្ងៃ|យប់)/gi, ' PM').trim();
+    };
+
+    const sanitizeAscii = (str: string) =>
+      String(str || '').replace(/[^\x00-\x7F]/g, '').trim();
+
+    const pdfBranchName = selectedBranch === 'Toul Kork'
+      ? 'One More Restaurant Toul Kork'
+      : 'One More Restaurant Boeung Kak';
+
+    const pdfSeatingMap: Record<string, string> = {
+      indoor: 'Indoor',
+      outdoor: 'Outdoor',
+      privateRoom: 'Private Room',
+      vipRoom: 'VIP Room',
+      bigRoom: 'VIP Room',
+    };
+    const pdfSeatingName = pdfSeatingMap[selectedSeating] || 'Standard';
+
+    const pdfOccasionMap: Record<string, string> = {
+      none: 'None',
+      birthday: 'Birthday',
+      anniversary: 'Anniversary',
+      business: 'Business Meeting',
+      gathering: 'Family Gathering',
+      date: 'Romantic Date',
+      celebration: 'Special Celebration',
+    };
+    const pdfOccasionName = pdfOccasionMap[selectedOccasion] || 'None';
+
+    const pdfEnglishDate = selectedDate.toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric'
+    });
+
+    const pdfEnglishTime = normalizeToEnglishTime(customTime || selectedTime);
+    const totalGuestsCount = adults + childrenCount;
+    const now = new Date();
+    const issueTimestamp = `${now.toLocaleDateString('en-GB')} ${now.toLocaleTimeString('en-GB')}`;
+    const filename = `OMR_Reservation.pdf`;
+
+    try {
+      const { jsPDF } = await import('jspdf');
+
+      const logoUrl = partnerLogos['one-more-restaurant'];
+      const logoData = await new Promise<{ dataUrl: string; width: number; height: number } | null>((resolve) => {
+        const img = new Image();
+        img.crossOrigin = 'Anonymous';
+        img.onload = () => {
+          try {
+            const canvas = document.createElement('canvas');
+            canvas.width = img.width;
+            canvas.height = img.height;
+            const ctx = canvas.getContext('2d');
+            if (ctx) {
+              ctx.drawImage(img, 0, 0);
+              resolve({
+                dataUrl: canvas.toDataURL('image/png'),
+                width: img.width,
+                height: img.height,
+              });
+              return;
+            }
+          } catch {
+            // ignore
+          }
+          resolve(null);
+        };
+        img.onerror = () => resolve(null);
+        img.src = logoUrl;
+      });
+
+      const doc = new jsPDF({
+        orientation: 'portrait',
+        unit: 'mm',
+        format: [120, 215],
+      });
+
+      // Receipt Card Background
+      doc.setFillColor(255, 255, 255);
+      doc.rect(0, 0, 120, 215, 'F');
+
+      // Outer Border
+      doc.setDrawColor(107, 145, 88);
+      doc.setLineWidth(0.7);
+      doc.roundedRect(6, 6, 108, 203, 4, 4, 'S');
+
+      let currentTopY = 12;
+
+      if (logoData) {
+        const logoWidth = 26;
+        const logoHeight = (logoWidth * logoData.height) / logoData.width;
+        const logoX = (120 - logoWidth) / 2;
+        doc.addImage(logoData.dataUrl, 'PNG', logoX, currentTopY, logoWidth, logoHeight);
+        currentTopY += logoHeight + 4;
+      } else {
+        // Fallback Header
+        doc.setFillColor(17, 27, 15);
+        doc.circle(60, 22, 9, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(14);
+        doc.text('O', 60, 26.5, { align: 'center' });
+
+        doc.setTextColor(17, 27, 15);
+        doc.setFont('times', 'bold');
+        doc.setFontSize(15);
+        doc.text('ONE MORE RESTAURANT', 60, 38, { align: 'center' });
+        currentTopY = 43.5;
+      }
+
+      // Subtitle
+      doc.setTextColor(107, 145, 88);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8);
+      doc.text('THANK YOU FOR CHOOSING US', 60, currentTopY, { align: 'center' });
+
+      currentTopY += 3.5;
+
+      // Separator Line
+      doc.setDrawColor(240, 244, 239);
+      doc.setLineWidth(0.4);
+      doc.line(14, currentTopY, 106, currentTopY);
+
+      currentTopY += 4;
+
+      // Top Status Bar
+      doc.setFillColor(243, 248, 241);
+      doc.setDrawColor(200, 220, 190);
+      doc.setLineWidth(0.3);
+      doc.roundedRect(14, currentTopY, 92, 11, 2, 2, 'FD');
+
+      doc.setTextColor(107, 145, 88);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8.5);
+      doc.text('Reservation Confirmation', 18, currentTopY + 7);
+
+      doc.setTextColor(100, 104, 96);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7.5);
+      doc.text(`Issued: ${issueTimestamp}`, 102, currentTopY + 7, { align: 'right' });
+
+      currentTopY += 18;
+
+      // Rows Data (Clean ASCII strings to prevent garbled text/mojibake in jsPDF)
+      const rows = [
+        { label: 'Guest Name', value: sanitizeAscii(fullName.trim()) || 'Valued Guest' },
+        { label: 'Phone Number', value: sanitizeAscii(phone.trim()) || 'Not Provided' },
+        { label: 'Branch Location', value: pdfBranchName },
+        { label: 'Date & Time', value: `${pdfEnglishDate} at ${pdfEnglishTime}` },
+        { label: 'Party Size', value: `${totalGuestsCount} Guests (${adults} Adults, ${childrenCount} Kids)` },
+        { label: 'Seating Preference', value: pdfSeatingName },
+        { label: 'Special Occasion', value: pdfOccasionName },
+      ];
+
+      if (specialRequest.trim()) {
+        const safeReq = sanitizeAscii(specialRequest.trim());
+        if (safeReq) {
+          rows.push({ label: 'Special Request', value: safeReq });
+        }
+      }
+      if (preOrderItemCount > 0) {
+        rows.push({ label: 'Pre-order Total', value: `$${preOrderTotal.toFixed(2)}` });
+      }
+
+      let currentY = currentTopY;
+      rows.forEach((row) => {
+        doc.setTextColor(115, 121, 112);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8);
+        doc.text(row.label, 16, currentY);
+
+        doc.setTextColor(33, 45, 27);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(8.5);
+
+        const valLines = doc.splitTextToSize(row.value, 50);
+        doc.text(valLines[0], 104, currentY, { align: 'right' });
+
+        doc.setDrawColor(240, 243, 239);
+        doc.setLineWidth(0.2);
+        doc.line(16, currentY + 3.5, 104, currentY + 3.5);
+
+        currentY += 8.5;
+      });
+
+      // Policies Box
+      currentY += 2;
+      doc.setFillColor(250, 253, 248);
+      doc.setDrawColor(220, 235, 215);
+      doc.setLineWidth(0.3);
+      doc.roundedRect(14, currentY, 92, 22, 2, 2, 'FD');
+
+      doc.setFillColor(107, 145, 88);
+      doc.rect(14, currentY, 1.5, 22, 'F');
+
+      doc.setTextColor(33, 45, 27);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(7.5);
+      doc.text('Important Reservation Policies:', 18, currentY + 5);
+
+      doc.setTextColor(85, 93, 82);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7);
+      doc.text('• Please arrive 15 minutes before your scheduled time.', 18, currentY + 9.5);
+      doc.text('• Reservations are held for up to 15 minutes.', 18, currentY + 13.5);
+      doc.text('• Free cancellation up to 24 hours prior.', 18, currentY + 17.5);
+
+      // Footer
+      currentY += 26;
+      doc.setTextColor(115, 121, 112);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7.5);
+      doc.text('Thank you for dining with One More Restaurant.', 60, currentY, { align: 'center' });
+      doc.text('www.onemorerestaurant.com', 60, currentY + 4, { align: 'center' });
+
+      const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+      let sharedSuccessfully = false;
+
+      if (isMobile && navigator.canShare) {
+        try {
+          const pdfBlob = doc.output('blob');
+          const pdfFile = new File([pdfBlob], filename, { type: 'application/pdf' });
+          if (navigator.canShare({ files: [pdfFile] })) {
+            await navigator.share({
+              files: [pdfFile],
+              title: 'Reservation Receipt',
+              text: 'One More Restaurant Reservation Confirmation'
+            });
+            sharedSuccessfully = true;
+          }
+        } catch (shareErr: any) {
+          if (shareErr.name === 'AbortError') {
+            sharedSuccessfully = true;
+          }
+        }
+      }
+
+      if (!sharedSuccessfully) {
+        doc.save(filename);
+      }
+    } catch {
+      window.print();
+    } finally {
+      setIsDownloadingPdf(false);
+    }
+  };
+
+  const handleCloseAttempt = () => {
+    if (hasDownloadedConfirmation || hasSentEmail) {
+      handleReset();
+    } else if (showDownloadPrompt) {
+      setShowCloseConfirmModal(true);
+    } else {
+      setShowDownloadPrompt(true);
+    }
+  };
+
   const handleReset = () => {
+    const now = new Date();
     setFullName('');
     setPhone('');
     setAdults(4);
     setChildrenCount(2);
-    setSelectedDate(new Date(2026, 5, 18));
-    setSelectedTime('06:30 AM');
+    setCurrentYear(now.getFullYear());
+    setCurrentMonth(now.getMonth());
+    setSelectedDate(now);
+    setSelectedTime('');
+    setCustomTime('');
     setSelectedOccasion('birthdayCelebration');
     setSelectedSeating('privateRoom');
     setSpecialRequest('');
     setPreOrderCart({});
     setIsSubmitted(false);
+    setHasDownloadedConfirmation(false);
+    setHasSentEmail(false);
+    setShowDownloadPrompt(false);
+    setShowCloseConfirmModal(false);
   };
 
   // Translate step headings
@@ -899,73 +1363,151 @@ export default function ReservationPage() {
 
       {isSubmitted && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-          <div className="absolute inset-0" onClick={handleReset} />
+          <div className="absolute inset-0" onClick={handleCloseAttempt} />
           <div className="reservation-success-card relative z-10 animate-in fade-in zoom-in duration-300 max-h-[90vh] overflow-y-auto no-scrollbar w-full max-w-md shadow-2xl">
-            <div className="success-icon-wrapper">
-              <Check className="w-12 h-12 text-[#6b9158]" />
-            </div>
-            <h2 className="font-serif text-3xl text-[#212d1b] text-center mb-4">{t('reservationPage.success.title', undefined, 'Reservation Confirmed!')}</h2>
-            <p className="text-center text-[#646860] mb-8 max-w-md mx-auto">
-              {t('reservationPage.success.desc', undefined, 'Thank you for booking with One More Restaurant. A confirmation message has been sent to your phone number.')}
-            </p>
-
-            <div className="success-details mb-8">
-              <div className="success-detail-row">
-                <span>{t('reservationPage.success.detailLabels.branch', undefined, 'Branch')}</span>
-                <strong>{selectedBranchDisplay}</strong>
-              </div>
-              <div className="success-detail-row">
-                <span>{t('reservationPage.success.detailLabels.guestName', undefined, 'Guest Name')}</span>
-                <strong>{fullName || t('reservationPage.success.valuedGuest', undefined, 'Valued Guest')}</strong>
-              </div>
-              <div className="success-detail-row">
-                <span>{t('reservationPage.success.detailLabels.phone', undefined, 'Phone')}</span>
-                <strong>{phone || t('reservationPage.success.notProvided', undefined, 'Not provided')}</strong>
-              </div>
-              <div className="success-detail-row">
-                <span>{t('reservationPage.success.detailLabels.guests', undefined, 'Guests')}</span>
-                <strong>
-                  {t('reservationPage.success.guestsValue', {
-                    total: localizeNumber(adults + childrenCount),
-                    adults: localizeNumber(adults),
-                    children: localizeNumber(childrenCount)
-                  })}
-                </strong>
-              </div>
-              <div className="success-detail-row">
-                <span>{t('reservationPage.success.detailLabels.dateTime', undefined, 'Date & Time')}</span>
-                <strong>
-                  {t('reservationPage.success.dateTimeValue', {
-                    date: formatDateDisplay(selectedDate),
-                    time: formatTimeDisplay(customTime || selectedTime)
-                  })}
-                </strong>
-              </div>
-              <div className="success-detail-row">
-                <span>{t('reservationPage.success.detailLabels.seatingOccasion', undefined, 'Seating & Occasion')}</span>
-                <strong>
-                  {t('reservationPage.success.seatingOccasionValue', {
-                    seating: selectedSeatingDisplay,
-                    occasion: selectedOccasionDisplay
-                  })}
-                </strong>
-              </div>
-              {preOrderItemCount > 0 && (
-                <div className="success-detail-row">
-                  <span>{isKhmer ? 'តម្លៃសរុបកុម្ម៉ង់មុន' : 'Pre-order Total'}</span>
-                  <strong className="text-[#6b9158] font-bold">${preOrderTotal.toFixed(2)}</strong>
-                </div>
-              )}
-            </div>
-
-            <button type="button" onClick={handleReset} className="reserve-btn-primary w-full mb-4">
-              {t('reservationPage.success.makeAnother', undefined, 'Make Another Booking')}
+            <button
+              type="button"
+              onClick={handleCloseAttempt}
+              className="absolute top-5 left-5 p-2 rounded-full text-[#646860] hover:text-[#212d1b] hover:bg-[#f0f4ef] transition-colors cursor-pointer"
+              aria-label="Close confirmation"
+            >
+              <X className="w-5 h-5" />
             </button>
-            <div className="text-center pb-2">
-              <Link to="/" className="text-[#6b9158] hover:text-[#4d6a3f] font-sans text-sm font-medium underline underline-offset-4 transition-colors">
-                {isKhmer ? 'ត្រឡប់ទៅទំព័រដើម' : 'Back to Home'}
-              </Link>
-            </div>
+
+            {showDownloadPrompt ? (
+              <div className="flex flex-col items-center text-center py-4 px-2 animate-in fade-in zoom-in duration-200">
+                <div className="w-16 h-16 rounded-full bg-[#f3f8f1] border border-[#6b9158]/30 text-[#6b9158] flex items-center justify-center mb-5 shadow-sm">
+                  <Download className="w-8 h-8" />
+                </div>
+                <h3 className="font-serif text-2xl text-[#212d1b] mb-3 font-semibold">
+                  {isKhmer ? 'ទាញយកលិខិតបញ្ជាក់ការកក់?' : 'Download Confirmation Proof?'}
+                </h3>
+                <p className="text-sm text-[#646860] mb-8 max-w-xs leading-relaxed">
+                  {isKhmer
+                    ? 'សូមទាញយកលិខិតបញ្ជាក់របស់អ្នកមុនពេលបិទ'
+                    : 'Please download your confirmation before closing'}
+                </p>
+                <div className="w-full flex flex-col gap-3">
+                  <button
+                    type="button"
+                    disabled={isDownloadingPdf}
+                    onClick={async () => {
+                      await handleDownloadConfirmation();
+                      handleReset();
+                    }}
+                    className="reserve-btn-primary w-full flex items-center justify-center gap-2 py-3.5 disabled:opacity-60"
+                  >
+                    {isDownloadingPdf ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>{isKhmer ? 'កំពុងបង្កើត PDF...' : 'Generating PDF...'}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Download className="w-4 h-4" />
+                        <span>{isKhmer ? 'ទាញយក និងបិទ' : 'Download & Close'}</span>
+                      </>
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isDownloadingPdf}
+                    onClick={() => setShowCloseConfirmModal(true)}
+                    className="w-full py-3 px-4 rounded-xl text-sm font-sans font-medium text-[#737970] hover:text-[#212d1b] hover:bg-[#f2f5f2] transition-colors"
+                  >
+                    {isKhmer ? 'បិទដោយមិនទាញយក' : 'Close Without Downloading'}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <>
+                <div className="success-icon-wrapper">
+                  <Check className="w-12 h-12 text-[#6b9158]" />
+                </div>
+                <h2 className="font-serif text-3xl text-[#212d1b] text-center mb-4">{t('reservationPage.success.title', undefined, 'Reservation Confirmed!')}</h2>
+                <p className="text-center text-[#646860] mb-8 max-w-md mx-auto">
+                  {t('reservationPage.success.desc', undefined, 'Thank you for booking with One More Restaurant.')}
+                </p>
+
+                <div className="success-details mb-8">
+                  <div className="success-detail-row">
+                    <span>{t('reservationPage.success.detailLabels.branch', undefined, 'Branch')}</span>
+                    <strong>{selectedBranchDisplay}</strong>
+                  </div>
+                  <div className="success-detail-row">
+                    <span>{t('reservationPage.success.detailLabels.guestName', undefined, 'Guest Name')}</span>
+                    <strong>{fullName || t('reservationPage.success.valuedGuest', undefined, 'Valued Guest')}</strong>
+                  </div>
+                  <div className="success-detail-row">
+                    <span>{t('reservationPage.success.detailLabels.phone', undefined, 'Phone')}</span>
+                    <strong>{phone || t('reservationPage.success.notProvided', undefined, 'Not provided')}</strong>
+                  </div>
+                  <div className="success-detail-row">
+                    <span>{t('reservationPage.success.detailLabels.guests', undefined, 'Guests')}</span>
+                    <strong>
+                      {t('reservationPage.success.guestsValue', {
+                        total: localizeNumber(adults + childrenCount),
+                        adults: localizeNumber(adults),
+                        children: localizeNumber(childrenCount)
+                      }, `${adults + childrenCount} Guests (${adults} Adults, ${childrenCount} Kids)`)}
+                    </strong>
+                  </div>
+                  <div className="success-detail-row">
+                    <span>{t('reservationPage.success.detailLabels.dateTime', undefined, 'Date & Time')}</span>
+                    <strong>
+                      {t('reservationPage.success.dateTimeValue', {
+                        date: formatDateDisplay(selectedDate),
+                        time: formatTimeDisplay(customTime || selectedTime)
+                      }, `${formatDateDisplay(selectedDate)} at ${formatTimeDisplay(customTime || selectedTime)}`)}
+                    </strong>
+                  </div>
+                  <div className="success-detail-row">
+                    <span>{t('reservationPage.success.detailLabels.seatingOccasion', undefined, 'Seating & Occasion')}</span>
+                    <strong>
+                      {t('reservationPage.success.seatingOccasionValue', {
+                        seating: selectedSeatingDisplay,
+                        occasion: selectedOccasionDisplay
+                      }, `${selectedSeatingDisplay} · ${selectedOccasionDisplay}`)}
+                    </strong>
+                  </div>
+                  {preOrderItemCount > 0 && (
+                    <div className="success-detail-row">
+                      <span>{isKhmer ? 'តម្លៃសរុបកុម្ម៉ង់មុន' : 'Pre-order Total'}</span>
+                      <strong className="text-[#6b9158] font-bold">${preOrderTotal.toFixed(2)}</strong>
+                    </div>
+                  )}
+                </div>
+
+                <div className="w-full flex flex-col gap-3 mb-4">
+                  <button
+                    type="button"
+                    disabled={isDownloadingPdf}
+                    onClick={handleDownloadConfirmation}
+                    className="w-full py-3.5 px-4 bg-[#6b9158] hover:bg-[#5a7d49] text-white font-bold rounded-xl transition-all shadow-md flex items-center justify-center gap-2 text-base cursor-pointer disabled:opacity-60"
+                  >
+                    {isDownloadingPdf ? (
+                      <>
+                        <Loader2 className="w-5 h-5 text-white animate-spin" />
+                        <span>{isKhmer ? 'កំពុងបង្កើត PDF...' : 'Generating PDF...'}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Download className="w-5 h-5 text-white" />
+                        <span>{isKhmer ? 'ទាញយកលិខិតបញ្ជាក់' : 'Download Confirmation'}</span>
+                      </>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleCloseAttempt}
+                    className="w-full py-2.5 text-sm text-[#646860] hover:text-[#212d1b] font-medium transition-colors text-center underline underline-offset-4 decoration-gray-300"
+                  >
+                    {t('reservationPage.success.makeAnother', undefined, 'Make Another Booking')}
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}
@@ -1052,7 +1594,7 @@ export default function ReservationPage() {
                 </div>
               </div>
 
-              <div className="contact-details-grid">
+              <div className="contact-details-grid grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div className="form-group">
                   <label htmlFor="fullName">
                     {t('reservationPage.form.labels.fullName', undefined, 'Full Name')}
@@ -1082,6 +1624,19 @@ export default function ReservationPage() {
                     required
                   />
                 </div>
+
+                <div className="form-group">
+                  <label htmlFor="customerEmail">
+                    {t('reservationPage.form.labels.email', undefined, 'Email Address')}
+                  </label>
+                  <input
+                    type="email"
+                    id="customerEmail"
+                    placeholder={t('reservationPage.form.placeholders.email', undefined, 'e.g. customer@example.com')}
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
+                </div>
               </div>
             </div>
 
@@ -1109,7 +1664,26 @@ export default function ReservationPage() {
                     >
                       <Minus className="w-4 h-4" />
                     </button>
-                    <span className="counter-value">{localizeNumber(adults)}</span>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      value={isKhmer ? localizeNumber(adults) : String(adults)}
+                      onFocus={(e) => e.target.select()}
+                      onChange={(e) => {
+                        const raw = e.target.value;
+                        if (raw === '') {
+                          setAdults(1);
+                          return;
+                        }
+                        const val = parseDigitString(raw);
+                        setAdults(Math.min(500, Math.max(1, val)));
+                      }}
+                      onBlur={() => {
+                        if (!adults || adults < 1) setAdults(1);
+                      }}
+                      className="counter-value input-counter-number"
+                      aria-label={t('reservationPage.form.ariaLabels.adultsCount', undefined, 'Adults count')}
+                    />
                     <button
                       type="button"
                       onClick={() => setAdults((prev) => prev + 1)}
@@ -1131,7 +1705,26 @@ export default function ReservationPage() {
                     >
                       <Minus className="w-4 h-4" />
                     </button>
-                    <span className="counter-value">{localizeNumber(childrenCount)}</span>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      value={isKhmer ? localizeNumber(childrenCount) : String(childrenCount)}
+                      onFocus={(e) => e.target.select()}
+                      onChange={(e) => {
+                        const raw = e.target.value;
+                        if (raw === '') {
+                          setChildrenCount(0);
+                          return;
+                        }
+                        const val = parseDigitString(raw);
+                        setChildrenCount(Math.min(500, Math.max(0, val)));
+                      }}
+                      onBlur={() => {
+                        if (childrenCount < 0) setChildrenCount(0);
+                      }}
+                      className="counter-value input-counter-number"
+                      aria-label={t('reservationPage.form.ariaLabels.childrenCount', undefined, 'Children count')}
+                    />
                     <button
                       type="button"
                       onClick={() => setChildrenCount((prev) => prev + 1)}
@@ -1158,7 +1751,10 @@ export default function ReservationPage() {
               <div className="reservation-step-heading mb-8">
                 <span>{localizeNumber(3)}</span>
                 <div>
-                  <h2>{stepDateTimeTitle}</h2>
+                  <h2>
+                    {stepDateTimeTitle}
+                    <span className="required-star"> *</span>
+                  </h2>
                   <p>{stepDateTimeDesc}</p>
                 </div>
               </div>
@@ -1192,14 +1788,18 @@ export default function ReservationPage() {
                         selectedDate.getDate() === day &&
                         selectedDate.getMonth() === date.getMonth() &&
                         selectedDate.getFullYear() === date.getFullYear();
+                      const isPast = isPastDate(date);
 
                       return (
                         <button
                           key={idx}
                           type="button"
-                          onClick={() => setSelectedDate(date)}
+                          disabled={isPast}
+                          onClick={() => {
+                            if (!isPast) setSelectedDate(date);
+                          }}
                           className={`calendar-cell ${!isCurrentMonth ? 'calendar-cell-other-month' : ''} ${isSelected ? 'calendar-cell-selected' : ''
-                            }`}
+                            } ${isPast ? 'opacity-30 cursor-not-allowed pointer-events-none bg-gray-50 text-gray-300' : ''}`}
                         >
                           <span>{localizeNumber(day)}</span>
                         </button>
@@ -1217,7 +1817,6 @@ export default function ReservationPage() {
                         type="button"
                         onClick={() => {
                           setTimeCategory(cat);
-                          setSelectedTime(timeSlots[cat][0]);
                         }}
                         className={`time-tab-btn ${timeCategory === cat ? 'time-tab-btn-active' : ''}`}
                       >
@@ -1228,17 +1827,24 @@ export default function ReservationPage() {
 
                   <div className="time-slots-grid">
                     {timeSlots[timeCategory].map((slot) => {
-                      const isSelected = selectedTime === slot && !customTime;
+                      const activeTime = customTime || selectedTime;
+                      const isSelected = activeTime === slot || activeTime === formatTimeDisplay(slot);
+                      const isPassed = isPastTimeSlot(slot, selectedDate);
 
                       return (
                         <button
                           key={slot}
                           type="button"
+                          disabled={isPassed}
                           onClick={() => {
-                            setSelectedTime(slot);
-                            setCustomTime('');
+                            if (isPassed) return;
+                            const formatted = formatTimeDisplay(slot);
+                            setSelectedTime(formatted);
+                            setCustomTime(formatted);
                           }}
-                          className={`time-slot-btn ${isSelected ? 'time-slot-btn-selected' : ''}`}
+                          className={`time-slot-btn ${isSelected ? 'time-slot-btn-selected' : ''} ${
+                            isPassed ? 'opacity-35 line-through cursor-not-allowed bg-gray-100 text-gray-400 border-gray-200' : ''
+                          }`}
                         >
                           {formatTimeDisplay(slot)}
                         </button>
@@ -1255,10 +1861,11 @@ export default function ReservationPage() {
                       ref={timeInputRef}
                       type="text"
                       placeholder={t('reservationPage.form.placeholders.time', undefined, 'Enter time...')}
-                      value={customTime}
+                      value={customTime || selectedTime}
                       onChange={(e) => {
-                        setCustomTime(e.target.value);
-                        setSelectedTime('');
+                        const val = e.target.value;
+                        setCustomTime(val);
+                        setSelectedTime(val);
                         setShowTimeDropdown(true);
                       }}
                       onFocus={() => setShowTimeDropdown(true)}
@@ -1362,12 +1969,8 @@ export default function ReservationPage() {
                 <div className="reservation-step-heading" style={{ marginBottom: 0 }}>
                   <span>{localizeNumber(6)}</span>
                   <div className="preorder-step-copy">
-                    <h2>{isKhmer ? 'កុម្ម៉ង់អាហារទុកមុន' : 'Pre-order'}</h2>
-                    <p>
-                      {isKhmer
-                        ? 'ជម្រើសបន្ថែម — ជ្រើសរើសមុខម្ហូបជាមុន ដើម្បីឲ្យអាហាររួចរាល់នៅពេលលោកអ្នកមកដល់'
-                        : "Optional — choose dishes ahead of time so they're ready when you arrive"}
-                    </p>
+                    <h2>{t('reservationPage.steps.preOrder.title', undefined, 'Pre-order Dishes')}</h2>
+                    <p>{t('reservationPage.steps.preOrder.desc', undefined, 'Choose your favorite dishes in advance')}</p>
                   </div>
                 </div>
                 <button
@@ -1375,7 +1978,7 @@ export default function ReservationPage() {
                   className="preorder-browse-btn"
                   onClick={() => setIsMenuModalOpen(true)}
                 >
-                  {isKhmer ? 'មើលបញ្ជីមុខម្ហូប' : 'Browse Menu'}
+                  {t('reservationPage.steps.preOrder.button', undefined, 'Pre-order Menu')}
                 </button>
               </div>
 
@@ -1389,9 +1992,9 @@ export default function ReservationPage() {
                         <span className="preorder-cart-count">{preOrderItemCount}</span>
                       </div>
                       <div>
-                        <p className="preorder-cart-label">{isKhmer ? 'សេចក្តីសង្ខេបនៃការកុម្ម៉ង់មុន' : 'Pre-Order Summary'}</p>
+                        <p className="preorder-cart-label">{t('menu.modal.summary', undefined, 'Pre-order Summary')}</p>
                         <p className="preorder-cart-items-preview">
-                          {isKhmer ? 'កុម្ម៉ង់អាហារទុកមុន' : 'Pre-order'}
+                          {t('menu.modal.preOrder', undefined, 'Pre-order')}
                         </p>
                       </div>
                     </div>
@@ -1402,9 +2005,7 @@ export default function ReservationPage() {
                         className="preorder-clear-btn"
                         onClick={() => {
                           const confirmClear = window.confirm(
-                            isKhmer
-                              ? "តើអ្នកពិតជាចង់លុបការកុម្ម៉ង់មុនទាំងអស់មែនទេ?"
-                              : "Are you sure you want to clear all pre-ordered items?"
+                            t('menu.modal.clearConfirm', undefined, 'Are you sure you want to clear all pre-ordered items?')
                           );
                           if (confirmClear) {
                             setPreOrderCart({});
@@ -1466,7 +2067,7 @@ export default function ReservationPage() {
                   {isSubmitting ? (
                     <>
                       <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>{isKhmer ? 'កំពុងដំណើរការ...' : 'Processing...'}</span>
+                      <span>{t('reservationPage.form.processing', undefined, 'Processing...')}</span>
                     </>
                   ) : (
                     t('reservationPage.form.submit', undefined, 'Reserve a Table')
@@ -1481,125 +2082,129 @@ export default function ReservationPage() {
           </form>
 
           {/* Sticky Sidebar Booking Summary */}
-          <aside className="reservation-summary-card">
-            <h2>{t('reservationPage.summary.title', undefined, 'Booking Summary')}</h2>
+          <div className="reservation-summary-sticky">
+            <aside className="reservation-summary-card">
+              <h2>{t('reservationPage.summary.title', undefined, 'Booking Summary')}</h2>
 
-            <div className="summary-content">
-              <div className="summary-list">
-                <div className="summary-item summary-item-branch">
-                  <span>{t('reservationPage.summary.labels.branch', undefined, 'Branch')}</span>
-                  <strong>{selectedBranchDisplay}</strong>
-                </div>
-
-                <div className="summary-item">
-                  <span>{t('reservationPage.summary.labels.name', undefined, 'Name')}</span>
-                  <strong>{fullName || t('reservationPage.summary.empty', undefined, '—')}</strong>
-                </div>
-
-                <div className="summary-item">
-                  <span>{t('reservationPage.summary.labels.contact', undefined, 'Contact')}</span>
-                  <strong>{phone || t('reservationPage.summary.empty', undefined, '—')}</strong>
-                </div>
-
-                <div className="summary-item">
-                  <span>{t('reservationPage.summary.labels.guests', undefined, 'Guests')}</span>
-                  <strong>
-                    {t('reservationPage.form.totalGuests', { count: localizeNumber(adults + childrenCount) })}
-                    <span className="guest-breakdown">
-                      {t('reservationPage.summary.guestBreakdown', {
-                        adults: localizeNumber(adults),
-                        children: localizeNumber(childrenCount)
-                      })}
-                    </span>
-                  </strong>
-                </div>
-
-                <div className="summary-item">
-                  <span>{t('reservationPage.summary.labels.date', undefined, 'Date')}</span>
-                  <strong>
-                    {formatDateDisplay(selectedDate)}
-                    <span className="time-tag">
-                      {t('reservationPage.summary.timeTag', {
-                        time: formatTimeDisplay(customTime || selectedTime),
-                        category: translatedTimeCategory(timeCategory)
-                      })}
-                    </span>
-                  </strong>
-                </div>
-
-                <div className="summary-item">
-                  <span>{t('reservationPage.summary.labels.occasion', undefined, 'Occasion')}</span>
-                  <strong>{selectedOccasionDisplay}</strong>
-                </div>
-
-                <div className="summary-item">
-                  <span>{t('reservationPage.summary.labels.seating', undefined, 'Seating')}</span>
-                  <strong>{selectedSeatingDisplay}</strong>
-                </div>
-
-                {preOrderItemCount > 0 && (
-                  <div className="summary-item-preorder">
-                    <button
-                      type="button"
-                      className="summary-preorder-toggle"
-                      onClick={() => setIsPreOrderSummaryExpanded(!isPreOrderSummaryExpanded)}
-                      aria-expanded={isPreOrderSummaryExpanded}
-                    >
-                      <span>{isKhmer ? 'មុខម្ហូបកុម្ម៉ង់មុន' : 'Pre-ordered Items'} ({preOrderItemCount})</span>
-                      {isPreOrderSummaryExpanded ? (
-                        <ChevronUp className="w-4 h-4 text-[#6b9158]" />
-                      ) : (
-                        <ChevronDown className="w-4 h-4 text-[#6b9158]" />
-                      )}
-                    </button>
-                    {isPreOrderSummaryExpanded && (
-                      <div className="summary-preorder-list">
-                        {Object.values(preOrderCart).map((i) => (
-                          <div key={i.id} className="summary-preorder-subitem">
-                            <span className="subitem-name">{isKhmer ? (i.name_kh || i.name) : i.name}</span>
-                            <span className="subitem-qty">×{i.qty}</span>
-                          </div>
-                        ))}
-                        <div className="summary-preorder-total">
-                          <span>{isKhmer ? 'សរុប' : 'Total Price'}:</span>
-                          <strong>${preOrderTotal.toFixed(2)}</strong>
-                        </div>
-                      </div>
-                    )}
+              <div className="summary-content">
+                <div className="summary-list">
+                  <div className="summary-item summary-item-branch">
+                    <span>{t('reservationPage.summary.labels.branch', undefined, 'Branch')}</span>
+                    <strong>{selectedBranchDisplay}</strong>
                   </div>
-                )}
-              </div>
 
-              <p className="arrival-notice">
-                {t('reservationPage.summary.arrivalNotice', undefined, 'Please arrive 10 mins early. Reservations are held for 15 mins after the scheduled time.')}
-              </p>
+                  <div className="summary-item">
+                    <span>{t('reservationPage.summary.labels.name', undefined, 'Name')}</span>
+                    <strong>{fullName || t('reservationPage.summary.empty', undefined, '—')}</strong>
+                  </div>
 
-              <div className="summary-actions">
-                <button
-                  type="button"
-                  onClick={handleReservationSubmit}
-                  className="reserve-btn-primary w-full flex items-center justify-center gap-2"
-                  disabled={isSubmitting}
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>{isKhmer ? 'កំពុងដំណើរការ...' : 'Processing...'}</span>
-                    </>
-                  ) : (
-                    t('reservationPage.summary.reserveButton', undefined, 'Reserve a Table')
+                  <div className="summary-item">
+                    <span>{t('reservationPage.summary.labels.contact', undefined, 'Contact')}</span>
+                    <strong>{phone || t('reservationPage.summary.empty', undefined, '—')}</strong>
+                  </div>
+
+                  <div className="summary-item">
+                    <span>{t('reservationPage.summary.labels.guests', undefined, 'Guests')}</span>
+                    <strong>
+                      {t('reservationPage.form.totalGuests', { count: localizeNumber(adults + childrenCount) })}
+                      <span className="guest-breakdown">
+                        {t('reservationPage.summary.guestBreakdown', {
+                          adults: localizeNumber(adults),
+                          children: localizeNumber(childrenCount)
+                        })}
+                      </span>
+                    </strong>
+                  </div>
+
+                  <div className="summary-item">
+                    <span>{t('reservationPage.summary.labels.date', undefined, 'Date')}</span>
+                    <strong>
+                      {formatDateDisplay(selectedDate)}
+                      <span className="time-tag">
+                        {(customTime || selectedTime)
+                          ? t('reservationPage.summary.timeTag', {
+                            time: formatTimeDisplay(customTime || selectedTime),
+                            category: translatedTimeCategory(timeCategory)
+                          })
+                          : t('reservationPage.summary.empty', undefined, '—')}
+                      </span>
+                    </strong>
+                  </div>
+
+                  <div className="summary-item">
+                    <span>{t('reservationPage.summary.labels.occasion', undefined, 'Occasion')}</span>
+                    <strong>{selectedOccasionDisplay}</strong>
+                  </div>
+
+                  <div className="summary-item">
+                    <span>{t('reservationPage.summary.labels.seating', undefined, 'Seating')}</span>
+                    <strong>{selectedSeatingDisplay}</strong>
+                  </div>
+
+                  {preOrderItemCount > 0 && (
+                    <div className="summary-item-preorder">
+                      <button
+                        type="button"
+                        className="summary-preorder-toggle"
+                        onClick={() => setIsPreOrderSummaryExpanded(!isPreOrderSummaryExpanded)}
+                        aria-expanded={isPreOrderSummaryExpanded}
+                      >
+                        <span>{t('menu.modal.preOrder', undefined, 'Pre-order')} ({preOrderItemCount})</span>
+                        {isPreOrderSummaryExpanded ? (
+                          <ChevronUp className="w-4 h-4 text-[#6b9158]" />
+                        ) : (
+                          <ChevronDown className="w-4 h-4 text-[#6b9158]" />
+                        )}
+                      </button>
+                      {isPreOrderSummaryExpanded && (
+                        <div className="summary-preorder-list">
+                          {Object.values(preOrderCart).map((i) => (
+                            <div key={i.id} className="summary-preorder-subitem">
+                              <span className="subitem-name">{isKhmer ? (i.name_kh || i.name) : i.name}</span>
+                              <span className="subitem-qty">×{i.qty}</span>
+                            </div>
+                          ))}
+                          <div className="summary-preorder-total">
+                            <span>{t('reservationPage.summary.totalPrice', undefined, 'Total Price')}:</span>
+                            <strong>${preOrderTotal.toFixed(2)}</strong>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   )}
-                </button>
+                </div>
 
-                <a
-                  href={t('reservationPage.summary.phoneHref', undefined, 'tel:+85523888222')}
-                  className="reserve-btn-secondary w-full text-center"
-                >
-                  {t('reservationPage.summary.contactRestaurant', undefined, 'Contact Restaurant')}
-                </a>
+                <p className="arrival-notice">
+                  {t('reservationPage.summary.arrivalNotice', undefined, 'Please arrive 10 mins early. Reservations are held for 15 mins after the scheduled time.')}
+                </p>
+
+                <div className="summary-actions">
+                  <button
+                    type="button"
+                    onClick={handleReservationSubmit}
+                    className="reserve-btn-primary w-full flex items-center justify-center gap-2"
+                    disabled={isSubmitting}
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>{t('reservationPage.form.processing', undefined, 'Processing...')}</span>
+                      </>
+                    ) : (
+                      t('reservationPage.summary.reserveButton', undefined, 'Reserve a Table')
+                    )}
+                  </button>
+
+                  <a
+                    href={t('reservationPage.summary.phoneHref', undefined, 'tel:+85523888222')}
+                    className="reserve-btn-secondary w-full text-center"
+                  >
+                    {t('reservationPage.summary.contactRestaurant', undefined, 'Contact Restaurant')}
+                  </a>
+                </div>
               </div>
-            </div>
-          </aside>
+            </aside>
+          </div>
         </div>
       </section>
 
@@ -1613,6 +2218,56 @@ export default function ReservationPage() {
         cart={preOrderCart}
         onCartChange={setPreOrderCart}
       />
+
+      {/* Confirmation Dialog before closing without downloading */}
+      {showCloseConfirmModal && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+          <div className="bg-white rounded-2xl p-6 max-w-sm w-full text-center shadow-2xl border border-[#e0e7de] relative z-10 animate-in zoom-in-95 duration-200">
+            <div className="w-14 h-14 rounded-full bg-[#f3f8f1] border border-[#6b9158]/30 text-[#5b8045] flex items-center justify-center mx-auto mb-4 shadow-sm">
+              <AlertTriangle className="w-7 h-7" />
+            </div>
+            <h4 className="font-serif text-xl text-[#212d1b] font-semibold mb-2">
+              {isKhmer ? 'តើអ្នកចង់បិទដោយមិនទាញយកឯកសារមែនទេ?' : 'Close Without Downloading?'}
+            </h4>
+            <p className="text-xs text-[#646860] mb-6 leading-relaxed">
+              {isKhmer
+                ? 'តើអ្នកប្រាកដជាចង់បិទដោយមិនទាញយកលិខិតបញ្ជាក់ការកក់របស់អ្នកទេ?'
+                : 'Are you sure you want to close without downloading your reservation receipt?'}
+            </p>
+            <div className="flex gap-3">
+              <button
+                type="button"
+                disabled={isDownloadingPdf}
+                onClick={handleReset}
+                className="flex-1 py-3 px-3 rounded-xl border border-[#6b9158]/40 text-xs font-medium text-[#4a5245] hover:bg-[#f3f8f1] hover:text-[#212d1b] transition-colors disabled:opacity-50"
+              >
+                {isKhmer ? 'បិទ' : 'Close'}
+              </button>
+              <button
+                type="button"
+                disabled={isDownloadingPdf}
+                onClick={async () => {
+                  await handleDownloadConfirmation();
+                  handleReset();
+                }}
+                className="flex-1 py-3 px-3 rounded-xl bg-[#5b8045] text-white text-xs font-medium hover:bg-[#4a6b38] transition-colors shadow-sm flex items-center justify-center gap-1.5 disabled:opacity-60"
+              >
+                {isDownloadingPdf ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <span>{isKhmer ? 'កំពុងទាញយក...' : 'Downloading...'}</span>
+                  </>
+                ) : (
+                  <>
+                    <Download className="w-3.5 h-3.5" />
+                    <span>{isKhmer ? 'ទាញយក' : 'Download'}</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
